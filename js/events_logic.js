@@ -1,45 +1,21 @@
 import { G } from './state.js';
-import { EQUIPMENT, statDesc } from './equipment.js';
-import { equipItem, show } from './ui.js';
-import { saveGame } from './save.js';
-
-// Rare equipment items only available through Black Market
-export const BLACK_MARKET_ITEMS = [
-  { id: 'omega_edge',     name: 'Omega Edge',      icon: '🌑', category: 'Weapon',   stats: { Attack: 18, Speed: -5 } },
-  { id: 'quantum_shield', name: 'Quantum Shield',   icon: '🔮', category: 'Armor',    stats: { Defense: 20, HP: -20 } },
-  { id: 'ghost_drive',    name: 'Ghost Drive',      icon: '👻', category: 'Mobility', stats: { Speed: 18, Defense: -6 } },
-  { id: 'death_protocol', name: 'Death Protocol',   icon: '💀', category: 'Systems',  stats: { CritChance: 28, HP: -25 } },
-  { id: 'war_chassis',    name: 'War Chassis',      icon: '⚙️', category: 'Armor',    stats: { Defense: 12, Attack: 8, Speed: -4 } },
-  { id: 'arc_lance',      name: 'Arc Lance',        icon: '⚡', category: 'Weapon',   stats: { Attack: 14, CritChance: 12, Defense: -4 } },
-];
-
-// Random drawbacks for Black Market
-export const BLACK_MARKET_DRAWBACKS = [
-  { label: 'HP drain',       apply: s => { s.HP = Math.max(10, s.HP - 20); },       desc: '−20 HP' },
-  { label: 'Speed penalty',  apply: s => { s.Speed = Math.max(2, s.Speed - 5); },   desc: '−5 Speed' },
-  { label: 'Defense penalty',apply: s => { s.Defense = Math.max(2, s.Defense - 6); },desc: '−6 Defense' },
-  { label: 'Crit glitch',    apply: s => { s.CritChance = Math.max(1, s.CritChance - 8); }, desc: '−8 Crit Chance' },
-];
+import { EQUIPMENT, BLACK_MARKET_ITEMS, BLACK_MARKET_DRAWBACKS } from './data.js';
+import { statDesc } from './equipment_logic.js';
+import { equipItem } from './ui_logic.js';
 
 export function generateEvents() {
-  // ── Sponsor Offer ──────────────────────────────────────────────────────────
   const sponsorCats = Object.keys(EQUIPMENT);
   const sponsorCat  = sponsorCats[Math.floor(Math.random() * sponsorCats.length)];
   const sponsorPool = EQUIPMENT[sponsorCat];
   const sponsorItem = { ...sponsorPool[Math.floor(Math.random() * sponsorPool.length)], category: sponsorCat };
 
-  // ── Black Market ──────────────────────────────────────────────────────────
   const bmItem = { ...BLACK_MARKET_ITEMS[Math.floor(Math.random() * BLACK_MARKET_ITEMS.length)] };
   const bmDrawback = BLACK_MARKET_DRAWBACKS[Math.floor(Math.random() * BLACK_MARKET_DRAWBACKS.length)];
 
-  // ── Training Camp ─────────────────────────────────────────────────────────
   const trainStats = ['HP', 'Attack', 'Defense', 'Speed', 'CritChance'];
   const trainGains = [...trainStats].sort(() => Math.random() - 0.5).slice(0, 2).map(stat => ({
     stat, gain: stat === 'HP' ? 20 : stat === 'CritChance' ? 6 : 5
   }));
-
-  // ── Repair Facility ───────────────────────────────────────────────────────
-  const repairGain = 30;
 
   return [
     {
@@ -67,7 +43,6 @@ export function generateEvents() {
         }
       ]
     },
-
     {
       id: 'blackmarket', type: 'blackmarket',
       title: 'Black Market', icon: '🕶️',
@@ -93,7 +68,6 @@ export function generateEvents() {
         }
       ]
     },
-
     {
       id: 'training', type: 'training',
       title: 'Training Camp', icon: '🏋️',
@@ -111,7 +85,6 @@ export function generateEvents() {
         }
       ]
     },
-
     {
       id: 'repair', type: 'repair',
       title: 'Repair Facility', icon: '🔧',
@@ -139,68 +112,4 @@ export function rollForEvent() {
   if (Math.random() >= 0.20) return null;
   const events = generateEvents();
   return events[Math.floor(Math.random() * events.length)];
-}
-
-export function flashEventToast(text) {
-  const t = document.getElementById('event-toast');
-  if (!t) return;
-  t.textContent = text;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
-}
-
-export function renderEventScreen(event, onDone) {
-  document.getElementById('event-sub').textContent = event.eyebrow;
-
-  document.getElementById('event-header-wrap').innerHTML =
-    '<div class="event-header ' + event.headerClass + '">' +
-      '<div class="event-header-eyebrow">' + event.eyebrow + '</div>' +
-      '<span class="event-header-icon">' + event.icon + '</span>' +
-      '<div class="event-header-name">' + event.title + '</div>' +
-      '<div class="event-header-tagline">' + event.tagline + '</div>' +
-      '<div class="event-header-accent"></div>' +
-    '</div>';
-
-  const conseqRows = event.consequences.map(c =>
-    '<div class="event-consequence-row">' +
-      '<div class="event-consequence-dot ' + c.dot + '"></div>' +
-      '<span>' + c.text + '</span>' +
-    '</div>'
-  ).join('');
-  document.getElementById('event-consequence-wrap').innerHTML =
-    '<div class="event-consequence ' + event.consequenceClass + '">' +
-      '<div class="event-consequence-label">What happens</div>' +
-      '<div class="event-consequence-rows">' + conseqRows + '</div>' +
-    '</div>';
-
-  const choicesEl = document.getElementById('event-choices');
-  choicesEl.innerHTML = '';
-  event.choices.forEach(choice => {
-    const btn = document.createElement('div');
-    btn.className = 'event-choice-btn ' + (choice.id === 'accept' ? 'accept' : 'decline');
-    const tagsHTML = (choice.tags || []).map(t =>
-      '<span class="event-choice-tag ' + t.cls + '">' + t.text + '</span>'
-    ).join(' ');
-    btn.innerHTML =
-      '<div class="event-choice-icon">' + choice.icon + '</div>' +
-      '<div class="event-choice-body">' +
-        '<div class="event-choice-label">' + choice.label + '</div>' +
-        '<div class="event-choice-desc">' + choice.desc + '</div>' +
-        (tagsHTML ? '<div style="margin-top:6px;">' + tagsHTML + '</div>' : '') +
-      '</div>';
-    btn.onclick = () => { choice.apply(); saveGame(); onDone(); };
-    choicesEl.appendChild(btn);
-  });
-
-  const skipBtn = document.getElementById('event-skip-btn');
-  if (skipBtn) {
-    if (event.skippable && event.choices.length > 1) {
-      skipBtn.style.display = '';
-      skipBtn.onclick = () => onDone();
-    } else {
-      skipBtn.style.display = 'none';
-    }
-  }
-
-  show('event');
 }
