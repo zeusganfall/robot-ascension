@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot Ascension</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="game-wrap">
+  <div id="rank-up-toast" class="rank-up-toast">⬆ Rank Up!</div>
+  <div id="save-toast" class="save-toast">💾 Progress saved</div>
+
+  <div id="event-toast" class="event-toast">⚡ Event!</div>
+
+  <div id="screen-event" class="screen">
+    <h1 class="game-title">Event</h1>
+    <p class="game-sub" id="event-sub">A chance encounter</p>
+    <div id="event-header-wrap"></div>
+    <div id="event-consequence-wrap"></div>
+    <div class="event-choices" id="event-choices"></div>
+    <button class="event-skip-btn" id="event-skip-btn">Pass — continue to career</button>
+  </div>
+
+  <div id="screen-spec" class="screen">
+    <h1 class="game-title">Specialization</h1>
+    <p class="game-sub">Choose your path</p>
+    <p class="spec-screen-intro" id="spec-intro"></p>
+    <div class="spec-grid" id="spec-grid"></div>
+  </div>
+
+  <div id="screen-select" class="screen active">
+    <h1 class="game-title">Robot Ascension</h1>
+    <p class="game-sub">Professional Combat League</p>
+    <div id="save-banner"></div>
+    <p class="section-label">Choose your fighter</p>
+    <div class="robot-grid" id="robot-grid"></div>
+    <button class="btn btn-primary" id="btn-start">Deploy to Arena</button>
+  </div>
+
+  <div id="screen-career" class="screen">
+    <h1 class="game-title">Career</h1>
+    <div id="rank-banner-wrap"></div>
+    <div class="fight-progress-wrap" id="fight-progress-wrap"></div>
+    <div class="league-overview" id="league-overview">
+      <div class="league-overview-toggle" onclick="toggleLeagueOverview()">
+        <span class="league-overview-label">League overview</span>
+        <span class="league-overview-arrow" id="league-overview-arrow">▼</span>
+      </div>
+      <div class="league-overview-body" id="league-overview-body">
+        <div class="league-rank-rows" id="league-rank-rows"></div>
+      </div>
+    </div>
+    <div class="career-header">
+      <div class="info-card">
+        <div class="info-card-label">Fighter</div>
+        <div class="info-card-val" id="career-name">—</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Record</div>
+        <div class="info-card-val" id="career-wins">—</div>
+      </div>
+    </div>
+    <div id="career-skill-card"></div>
+    <p class="section-label">Combat stats</p>
+    <div class="stats-grid" id="career-stats"></div>
+    <hr>
+    <p class="section-label">Equipment</p>
+    <div class="equip-slots" id="career-equip"></div>
+    <hr>
+    <p class="section-label">Next opponent</p>
+    <div class="opponent-card" id="opponent-card"></div>
+    <div id="power-wrap"></div>
+    <button class="btn btn-primary" id="btn-fight" style="margin-top:1rem;">Start Fight</button>
+  </div>
+
+  <div id="screen-battle" class="screen">
+    <h1 class="game-title">Battle</h1>
+    <div class="career-header" style="margin-top:1rem;">
+      <div class="info-card" style="text-align:center;">
+        <div class="info-card-label" id="battle-p-name">—</div>
+        <div class="info-card-val" id="battle-p-hp">—</div>
+        <div class="battle-hp-wrap">
+          <div class="battle-hp-label">HP</div>
+          <div class="battle-hp-bar"><div class="battle-hp-fill player" id="bar-p" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="info-card" style="text-align:center;">
+        <div class="info-card-label" id="battle-e-name">—</div>
+        <div class="info-card-val" id="battle-e-hp">—</div>
+        <div class="battle-hp-wrap">
+          <div class="battle-hp-label">HP</div>
+          <div class="battle-hp-bar"><div class="battle-hp-fill enemy" id="bar-e" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="battle-log" id="battle-log">Calculating...</div>
+    <button class="btn" id="btn-battle-continue" style="display:none;">Continue</button>
+  </div>
+
+  <div id="screen-reward" class="screen">
+    <h1 class="game-title">Victory</h1>
+    <p class="game-sub" id="reward-sub">Choose an upgrade</p>
+
+    <div class="build-summary" id="build-summary">
+      <div class="build-summary-toggle" onclick="toggleBuildSummary()">
+        <span class="build-summary-toggle-label">Your current build</span>
+        <span class="build-summary-toggle-arrow" id="build-arrow">▼</span>
+      </div>
+      <div class="build-summary-body" id="build-summary-body">
+        <div class="build-summary-stats" id="build-stats"></div>
+        <div class="build-equip-row" id="build-equip"></div>
+      </div>
+    </div>
+
+    <div class="reward-tabs" id="reward-tabs">
+      <div class="reward-tab active" data-tab="stat" onclick="switchRewardTab('stat')">Stat Upgrade</div>
+      <div class="reward-tab" data-tab="equip" onclick="switchRewardTab('equip')">Equipment</div>
+    </div>
+    <div id="reward-panel-stat">
+      <div class="reward-grid" id="reward-grid"></div>
+    </div>
+    <div id="reward-panel-equip" style="display:none;">
+      <div class="equip-choices" id="equip-choices"></div>
+    </div>
+  </div>
+
+  <div id="screen-end" class="screen">
+    <div class="end-screen-icon" id="end-icon"></div>
+    <h2 class="end-title" id="end-title"></h2>
+    <p class="end-sub" id="end-sub"></p>
+    <div id="end-retry-wrap"></div>
+    <button class="btn" id="btn-restart" style="margin-top:8px;">Start New Run</button>
+  </div>
+
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
