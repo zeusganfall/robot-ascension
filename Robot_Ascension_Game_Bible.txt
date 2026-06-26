@@ -1,0 +1,519 @@
+
+ROBOT ASCENSION
+GAME BIBLE (HTML/JavaScript)
+
+====================================
+PROJECT OVERVIEW
+====================================
+
+Genre:
+- Auto Battler
+- Career Management
+- Roguelite Progression
+
+Platform:
+- Browser (HTML/CSS/JavaScript)
+
+Core Fantasy:
+The player selects one of three pre-configured combat robots and attempts to climb a professional robot fighting league. Battles are simulated automatically. Success comes from strategic upgrades, equipment choices, and long-term build planning rather than direct combat control.
+
+Core Session Length:
+- 20 to 45 minutes per career run
+
+Core Loop:
+1. Choose Robot
+2. Fight Opponent
+3. Watch Simulation Result
+4. Select Reward
+5. Improve Build
+6. Advance League Rank
+7. Defeat Champion
+
+====================================
+PHASE 1 - FOUNDATION MVP
+====================================
+
+Goal:
+Create a fully playable game loop from start to finish with minimal content.
+
+Deliverables:
+
+1. Robot Selection Screen
+- Titan Mk-I
+- Viper-X
+- Nova-7
+- Display strengths
+- Display weaknesses
+- Display starting stats
+
+2. Robot Data Structure
+
+Required Stats:
+- HP
+- Attack
+- Defense
+- Speed
+- CritChance
+
+Required Fields:
+- Name
+- Description
+- Skill
+- Current Rank
+
+3. Career Screen
+Displays:
+- Current Robot
+- Current Stats
+- Current Rank
+- Next Opponent
+
+4. Battle Simulation
+
+Formula:
+
+Power Score =
+Attack * 2
++ Defense * 1.5
++ Speed
++ HP / 5
+
+Win Chance =
+PlayerScore /
+(PlayerScore + EnemyScore)
+
+Generate random roll.
+If roll <= chance:
+Player wins.
+
+Otherwise:
+Player loses.
+
+5. Career Progression
+
+Ranks:
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+
+Each rank contains:
+- 1 opponent
+
+6. Rewards
+
+After every win choose ONE:
+
+- +5 HP
+- +2 Attack
+- +2 Defense
+- +2 Speed
+
+7. Game End States
+
+Victory:
+- Defeat Champion
+
+Defeat:
+- Lose any fight
+
+Success Criteria:
+Player can start, progress, and finish a complete run.
+
+====================================
+PHASE 2 - EQUIPMENT SYSTEM
+====================================
+
+Goal:
+Add meaningful build customization.
+
+Deliverables:
+
+Equipment Categories:
+
+Weapons
+Armor
+Mobility
+Systems
+
+Examples:
+
+Weapon:
+- Plasma Blade (+5 Attack)
+- Rail Cannon (+8 Attack, -2 Speed)
+
+Armor:
+- Titanium Plating (+8 Defense)
+- Nano Repair (+15 HP)
+
+Mobility:
+- Thrusters (+6 Speed)
+
+Systems:
+- Targeting AI (+10 Crit)
+
+Rules:
+
+- Maximum 1 item per slot
+- Equipping replaces existing item
+- Stats update immediately
+
+Reward Update:
+
+After victory present:
+- Stat Upgrade
+OR
+- Equipment Choice
+
+Success Criteria:
+Players can create unique builds.
+
+====================================
+PHASE 3 - ROBOT SKILLS
+====================================
+
+Goal:
+Differentiate starting robots.
+
+Titan Skill:
+Reinforced Plating
+- +25% Defense during simulation
+
+Viper Skill:
+Overclock
+- 20% chance for bonus attack value
+
+Nova Skill:
+Adaptive Systems
+- +5% all stats
+
+Implementation:
+
+Skills modify combat score before battle calculation.
+
+UI:
+- Skill description visible
+- Skill activation visible in battle log
+
+Success Criteria:
+Each robot feels distinct.
+
+====================================
+PHASE 4 - REAL BATTLE SIMULATION
+====================================
+
+Goal:
+Replace single-roll outcome with turn-based simulation.
+
+Combat Flow:
+
+1. Determine turn order
+2. Faster robot attacks first
+3. Calculate damage
+4. Apply crits
+5. Continue until HP reaches 0
+
+Damage Formula:
+
+Damage =
+Attack - Defense/2
+
+Minimum Damage = 1
+
+Critical Hit:
+Damage * 2
+
+Battle Log Examples:
+
+Round 1
+Titan attacks for 12
+
+Round 2
+Viper crits for 24
+
+Winner declared at end.
+
+Success Criteria:
+Battles feel exciting and understandable.
+
+====================================
+PHASE 5 - OPPONENT ARCHETYPES
+====================================
+
+Goal:
+Create encounter variety.
+
+Archetypes:
+
+Juggernaut
+- High HP
+- High Defense
+
+Assassin
+- High Speed
+- High Crit
+
+Duelist
+- High Attack
+
+Artillery
+- Massive Attack
+- Low Defense
+
+Balanced
+- Average Everything
+
+Generation Rules:
+
+Each rank randomly selects archetypes.
+
+Stat Scaling:
+
+Rank 10 = 100%
+Rank 5 = 150%
+Rank 1 = 220%
+
+Success Criteria:
+Every run feels different.
+
+====================================
+PHASE 6 - LEAGUE STRUCTURE
+====================================
+
+Goal:
+Expand career mode.
+
+Rank 10
+3 fights
+
+Rank 9
+3 fights
+
+Rank 8
+4 fights
+
+Rank 7
+4 fights
+
+Rank 6
+5 fights
+
+Rank 5
+5 fights
+
+Rank 4
+5 fights
+
+Rank 3
+5 fights
+
+Rank 2
+3 fights
+
+Rank 1
+Champion Fight
+
+Features:
+
+- Progress bar
+- League overview
+- Rank badges
+
+Success Criteria:
+Career feels substantial.
+
+====================================
+PHASE 7 - SPECIALIZATION PATHS
+====================================
+
+Goal:
+Increase replayability.
+
+Titan:
+
+Fortress Path
+- Defense bonuses
+
+Berserker Path
+- Attack bonuses
+
+Viper:
+
+Assassin Path
+- Crit bonuses
+
+Hyperdrive Path
+- Speed bonuses
+
+Nova:
+
+Tactical Path
+- Balanced growth
+
+AI Commander Path
+- Skill enhancement
+
+Unlock:
+Choose specialization after Rank 8.
+
+Success Criteria:
+Multiple viable builds exist.
+
+====================================
+PHASE 8 - EVENT SYSTEM
+====================================
+
+Goal:
+Introduce risk-reward decisions.
+
+Event Examples:
+
+Sponsor Offer
+- Gain equipment
+- Lose future reward
+
+Black Market
+- Rare item
+- Random drawback
+
+Training Camp
+- Permanent stat gain
+
+Repair Facility
+- Restore damage
+
+Chance Events:
+20% probability after victories.
+
+Success Criteria:
+Players make strategic decisions.
+
+====================================
+PHASE 9 - CHAMPION SYSTEM
+====================================
+
+Goal:
+Create memorable final encounters.
+
+Champion:
+OMEGA PRIME
+
+Base Stats:
+
+HP: 180
+Attack: 35
+Defense: 30
+Speed: 25
+Crit: 20
+
+Passive:
+
+Legend Protocol
++15% all stats
+
+Presentation:
+
+- Intro screen
+- Unique portrait
+- Special battle log
+- Victory sequence
+
+Success Criteria:
+Final fight feels significant.
+
+====================================
+PHASE 10 - POLISH & RELEASE
+====================================
+
+UI Tasks:
+
+- Responsive layout
+- Animations
+- Tooltips
+- Battle effects
+
+Audio:
+
+- Menu music
+- Victory sound
+- Defeat sound
+
+Save System:
+
+Local Storage
+
+Save Data:
+- Robot
+- Stats
+- Equipment
+- Rank
+
+Analytics:
+
+Track:
+- Runs
+- Wins
+- Champion clears
+- Most selected robot
+
+Success Criteria:
+Production-ready browser game.
+
+====================================
+TECHNICAL ARCHITECTURE
+====================================
+
+Suggested Structure:
+
+index.html
+
+/css
+  style.css
+
+/js
+  game.js
+  robots.js
+  equipment.js
+  battle.js
+  opponents.js
+  events.js
+  save.js
+  ui.js
+
+Recommended Pattern:
+
+GameState Object
+
+{
+  robot: {},
+  equipment: [],
+  rank: 10,
+  wins: 0,
+  specialization: null
+}
+
+Use ES6 modules.
+
+Avoid frameworks for MVP.
+
+====================================
+VERSION 1.0 DEFINITION OF DONE
+====================================
+
+A release is considered complete when:
+
+- Three playable robots exist
+- Career mode works
+- Equipment system works
+- Skills work
+- Multiple opponents exist
+- Champion battle exists
+- Save system exists
+- Full run can be completed
+- No game-breaking bugs

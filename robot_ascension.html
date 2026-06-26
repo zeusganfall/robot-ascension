@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot Ascension</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #ededea;
+    --bg-info: #e6f1fb;
+    --bg-success: #eaf3de;
+    --bg-danger: #fcebeb;
+    --bg-warning: #faeeda;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --text-info: #0c447c;
+    --text-success: #27500a;
+    --text-danger: #791f1f;
+    --border-tertiary: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --border-primary: rgba(0,0,0,0.32);
+    --border-info: #85b7eb;
+    --border-success: #c0dd97;
+    --border-danger: #f09595;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'Menlo', 'Consolas', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1c;
+      --bg-secondary: #2a2a28;
+      --bg-tertiary: #222220;
+      --bg-info: #042c53;
+      --bg-success: #173404;
+      --bg-danger: #501313;
+      --bg-warning: #412402;
+      --text-primary: #f0ede8;
+      --text-secondary: #b4b2a9;
+      --text-tertiary: #888780;
+      --text-info: #85b7eb;
+      --text-success: #97c459;
+      --text-danger: #f09595;
+      --border-tertiary: rgba(255,255,255,0.1);
+      --border-secondary: rgba(255,255,255,0.2);
+      --border-primary: rgba(255,255,255,0.3);
+      --border-info: #185fa5;
+      --border-success: #3b6d11;
+      --border-danger: #a32d2d;
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem 1rem;
+  }
+
+  .game-wrap {
+    width: 100%;
+    max-width: 640px;
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border-tertiary);
+    overflow: hidden;
+  }
+
+  .screen { display: none; padding: 1.5rem 1.25rem; }
+  .screen.active { display: block; }
+
+  .game-title {
+    font-size: 28px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-primary); text-align: center; margin-bottom: 4px;
+  }
+  .game-sub {
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-tertiary); text-align: center; margin-bottom: 2rem;
+  }
+  .section-label {
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-tertiary); margin-bottom: 8px;
+  }
+
+  .robot-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin-bottom: 1.5rem;
+  }
+  .robot-card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 1rem; cursor: pointer; transition: border-color 0.15s;
+  }
+  .robot-card:hover { border-color: var(--border-primary); }
+  .robot-card.selected { border: 2px solid var(--border-info); }
+
+  .robot-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin: 0 auto 10px;
+  }
+  .robot-name { font-size: 14px; font-weight: 500; text-align: center; margin-bottom: 6px; color: var(--text-primary); }
+  .robot-tagline { font-size: 11px; color: var(--text-secondary); text-align: center; margin-bottom: 10px; line-height: 1.5; }
+
+  .stat-row { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; }
+  .stat-label { color: var(--text-secondary); }
+  .stat-val { font-weight: 500; color: var(--text-primary); }
+
+  .tag-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+  .tag { font-size: 10px; padding: 2px 7px; border-radius: 99px; letter-spacing: 0.05em; }
+  .tag-str { background: #eaf3de; color: #27500a; }
+  .tag-weak { background: #fcebeb; color: #791f1f; }
+
+  .btn {
+    display: block; width: 100%; padding: 10px; margin-top: 1rem;
+    background: var(--bg-primary); border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md); font-size: 14px; font-weight: 500;
+    color: var(--text-primary); cursor: pointer; text-align: center;
+    transition: background 0.1s; font-family: var(--font);
+  }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+  .btn-primary:hover { background: var(--bg-info); opacity: 0.9; }
+  .btn-danger { background: var(--bg-danger); color: var(--text-danger); border-color: var(--border-danger); }
+  .btn-success { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+
+  .career-header { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .info-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 0.75rem 1rem; }
+  .info-card-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .info-card-val { font-size: 20px; font-weight: 500; color: var(--text-primary); }
+
+  .skill-badge {
+    display: inline-block; background: #eeedfe; color: #3c3489;
+    font-size: 11px; padding: 3px 10px; border-radius: 99px; margin-top: 4px;
+  }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1rem; }
+  .stat-chip {
+    background: var(--bg-primary); border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md); padding: 8px 4px; text-align: center;
+  }
+  .stat-chip-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-chip-val { font-size: 18px; font-weight: 500; color: var(--text-primary); margin-top: 2px; }
+
+  .opponent-card {
+    background: var(--bg-primary); border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem;
+  }
+  .opp-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .opp-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg-danger); display: flex; align-items: center;
+    justify-content: center; font-size: 20px;
+  }
+  .opp-name { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+  .opp-rank { font-size: 12px; color: var(--text-secondary); }
+
+  .rank-track { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .rank-pip {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+    border: 0.5px solid var(--border-tertiary);
+    color: var(--text-tertiary);
+  }
+  .rank-pip.done { background: #eaf3de; color: #27500a; border-color: #c0dd97; }
+  .rank-pip.current { background: #e6f1fb; color: #0c447c; border-color: #85b7eb; }
+
+  .power-bar-wrap { margin-top: 10px; }
+  .power-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .power-bar { height: 6px; background: var(--bg-secondary); border-radius: 99px; overflow: hidden; }
+  .power-fill { height: 100%; background: #185fa5; border-radius: 99px; transition: width 0.4s; }
+
+  .battle-log {
+    background: var(--bg-secondary); border-radius: var(--radius-md);
+    padding: 1rem; margin: 1rem 0; font-size: 12.5px;
+    color: var(--text-secondary); line-height: 1.85;
+    max-height: 320px; overflow-y: auto; font-family: var(--font-mono);
+    scroll-behavior: smooth;
+  }
+  .log-win { color: #27500a; font-weight: 600; }
+  .log-loss { color: #791f1f; font-weight: 600; }
+  .log-round { color: var(--text-tertiary); font-size: 11px; margin-top: 6px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .log-hit { color: var(--text-primary); }
+  .log-crit { color: #c45c00; font-weight: 600; }
+  .log-dmg { color: var(--text-primary); }
+
+  /* HP bars in battle header */
+  .battle-hp-wrap { margin-top: 6px; }
+  .battle-hp-bar { height: 5px; background: var(--bg-tertiary); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .battle-hp-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+  .battle-hp-fill.player { background: #3b8a3b; }
+  .battle-hp-fill.enemy  { background: #c44; }
+  .battle-hp-label { font-size: 11px; color: var(--text-tertiary); }
+
+  .reward-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 1rem 0; }
+  .reward-btn {
+    background: var(--bg-primary); border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md); padding: 1.25rem 1rem;
+    text-align: center; cursor: pointer; transition: all 0.15s;
+  }
+  .reward-btn:hover { border-color: var(--border-info); background: var(--bg-info); }
+  .reward-icon { font-size: 26px; margin-bottom: 8px; }
+  .reward-name { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .reward-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  .end-screen-icon { font-size: 72px; text-align: center; margin: 1.5rem 0 1rem; }
+  .end-title { font-size: 28px; font-weight: 500; text-align: center; margin-bottom: 8px; color: var(--text-primary); }
+  .end-sub { font-size: 14px; color: var(--text-secondary); text-align: center; margin-bottom: 2rem; line-height: 1.6; }
+
+  hr { border: none; border-top: 0.5px solid var(--border-tertiary); margin: 1rem 0; }
+
+  /* Equipment */
+  .equip-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .equip-slot {
+    background: var(--bg-secondary); border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md); padding: 8px 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .equip-slot-icon { font-size: 18px; flex-shrink: 0; }
+  .equip-slot-text { min-width: 0; }
+  .equip-slot-cat { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; }
+  .equip-slot-name { font-size: 12px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .equip-slot-stat { font-size: 10px; color: var(--text-secondary); }
+  .equip-slot.empty .equip-slot-name { color: var(--text-tertiary); font-weight: 400; }
+
+  .skill-card {
+    background: #eeedfe; border: 0.5px solid #c4c0f5;
+    border-radius: var(--radius-md); padding: 10px 12px;
+    margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .skill-card { background: #1e1b42; border-color: #3c3489; }
+    .skill-card .skill-card-name { color: #b8b4f5; }
+    .skill-card .skill-card-desc { color: #8884c4; }
+  }
+  .skill-card-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .skill-card-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #7b76c5; margin-bottom: 2px; }
+  .skill-card-name { font-size: 13px; font-weight: 600; color: #3c3489; }
+  .skill-card-desc { font-size: 11px; color: #6b66b5; margin-top: 2px; }
+
+  .log-skill { color: #7b76c5; font-style: italic; }
+  .log-skill-trigger { color: #5048c5; font-weight: 600; }
+
+  .reward-tabs { display: flex; gap: 6px; margin-bottom: 1rem; }
+  .reward-tab {
+    flex: 1; padding: 7px; border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-secondary); background: var(--bg-primary);
+    font-size: 12px; font-weight: 500; color: var(--text-secondary);
+    cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .reward-tab.active { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+
+  .equip-item-btn {
+    background: var(--bg-primary); border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md); padding: 0.9rem 1rem;
+    text-align: left; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .equip-item-btn:hover { border-color: var(--border-info); background: var(--bg-info); }
+  .equip-item-btn .reward-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .equip-item-info { flex: 1; min-width: 0; }
+  .equip-item-cat { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px; }
+  .equip-item-name { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; }
+  .equip-item-stat { font-size: 11px; color: var(--text-secondary); }
+  .equip-replacing { font-size: 10px; color: var(--text-tertiary); margin-top: 3px; font-style: italic; }
+  .equip-choices { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Reward screen build summary */
+  .build-summary {
+    background: var(--bg-secondary); border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-tertiary); margin-bottom: 1rem; overflow: hidden;
+  }
+  .build-summary-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; cursor: pointer; user-select: none;
+  }
+  .build-summary-toggle-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.05em; }
+  .build-summary-toggle-arrow { font-size: 11px; color: var(--text-tertiary); transition: transform 0.2s; }
+  .build-summary-toggle-arrow.open { transform: rotate(180deg); }
+  .build-summary-body { padding: 0 12px 12px; display: none; }
+  .build-summary-body.open { display: block; }
+  .build-summary-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .build-stat-chip {
+    background: var(--bg-primary); border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md); padding: 6px 4px; text-align: center;
+  }
+  .build-stat-label { font-size: 9px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; }
+  .build-stat-val { font-size: 15px; font-weight: 500; color: var(--text-primary); margin-top: 1px; }
+  .build-equip-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .build-equip-chip {
+    background: var(--bg-primary); border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md); padding: 6px 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .build-equip-chip.empty { opacity: 0.5; }
+  .build-equip-icon { font-size: 14px; flex-shrink: 0; }
+  .build-equip-info { min-width: 0; }
+  .build-equip-cat { font-size: 9px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; }
+  .build-equip-name { font-size: 11px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Stat reward cards with before/after */
+  .stat-after { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+  .stat-after-val { color: #27500a; font-weight: 600; }
+
+  /* Equipment diff highlights */
+  .equip-diff { font-size: 10px; margin-top: 4px; line-height: 1.6; }
+  .equip-diff-pos { color: #27500a; }
+  .equip-diff-neg { color: #791f1f; }
+  .equip-diff-neu { color: var(--text-tertiary); }
+
+  /* ── Phase 6: League Structure ───────────────────────────────── */
+
+  /* League overview panel */
+  .league-overview {
+    background: var(--bg-secondary); border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-tertiary); margin-bottom: 1rem; overflow: hidden;
+  }
+  .league-overview-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; cursor: pointer; user-select: none;
+  }
+  .league-overview-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.05em; }
+  .league-overview-arrow { font-size: 11px; color: var(--text-tertiary); transition: transform 0.2s; }
+  .league-overview-arrow.open { transform: rotate(180deg); }
+  .league-overview-body { padding: 0 12px 12px; display: none; }
+  .league-overview-body.open { display: block; }
+  .league-rank-rows { display: flex; flex-direction: column; gap: 4px; }
+  .league-rank-row {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+    border-radius: 6px; border: 0.5px solid var(--border-tertiary);
+    background: var(--bg-primary);
+  }
+  .league-rank-row.rank-done { background: var(--bg-success); border-color: var(--border-success); }
+  .league-rank-row.rank-active { background: var(--bg-info); border-color: var(--border-info); }
+  .league-rank-row.rank-locked { opacity: 0.45; }
+  .league-rank-badge {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    background: var(--bg-tertiary); color: var(--text-tertiary);
+    border: 0.5px solid var(--border-secondary);
+  }
+  .league-rank-row.rank-done .league-rank-badge { background: #c0dd97; color: #27500a; border-color: #a0c870; }
+  .league-rank-row.rank-active .league-rank-badge { background: #85b7eb; color: #0c447c; border-color: #5a9cda; }
+  .league-rank-row.rank-champ .league-rank-badge { background: #f09595; color: #791f1f; border-color: #d06060; }
+  .league-rank-name { font-size: 12px; font-weight: 500; color: var(--text-primary); flex: 1; }
+  .league-rank-row.rank-done .league-rank-name { color: var(--text-success); }
+  .league-rank-row.rank-active .league-rank-name { color: var(--text-info); }
+  .league-rank-pips { display: flex; gap: 3px; }
+  .league-pip {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--bg-tertiary); border: 0.5px solid var(--border-secondary);
+  }
+  .league-pip.won { background: #97c459; border-color: #70a030; }
+  .league-pip.active { background: #85b7eb; border-color: #5a9cda; }
+
+  /* Fight progress within rank */
+  .fight-progress-wrap { margin-bottom: 1rem; }
+  .fight-progress-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .fight-progress-label { font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; }
+  .fight-progress-count { font-size: 12px; font-weight: 600; color: var(--text-info); }
+  .fight-pips { display: flex; gap: 5px; }
+  .fight-pip {
+    flex: 1; height: 8px; border-radius: 99px;
+    background: var(--bg-secondary); border: 0.5px solid var(--border-tertiary);
+    transition: background 0.2s;
+  }
+  .fight-pip.won { background: #97c459; border-color: #70a030; }
+  .fight-pip.active { background: #85b7eb; border-color: #5a9cda; }
+
+  /* Rank banner shown at career header */
+  .rank-banner {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-secondary); border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-tertiary); padding: 8px 12px; margin-bottom: 1rem;
+  }
+  .rank-banner-badge {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    background: var(--bg-info); color: var(--text-info); border: 1.5px solid var(--border-info);
+  }
+  .rank-banner-badge.champ { background: #500; color: #f09595; border-color: #a32d2d; }
+  .rank-banner-info { flex: 1; min-width: 0; }
+  .rank-banner-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .rank-banner-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+
+  /* Rank transition overlay */
+  .rank-up-toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-success); color: var(--text-success); border: 1px solid var(--border-success);
+    border-radius: var(--radius-lg); padding: 10px 20px; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.04em; z-index: 999; opacity: 0;
+    transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+  }
+  .rank-up-toast.show { opacity: 1; }
+
+  /* ── Save System ─────────────────────────────────────────────── */
+  .save-banner {
+    background: var(--bg-secondary); border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .save-banner-icon { font-size: 22px; flex-shrink: 0; }
+  .save-banner-info { flex: 1; min-width: 0; }
+  .save-banner-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .save-banner-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+  .save-banner-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .save-banner-btn {
+    font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-secondary); background: var(--bg-primary);
+    color: var(--text-primary); cursor: pointer; font-family: var(--font);
+    transition: background 0.1s;
+  }
+  .save-banner-btn:hover { background: var(--bg-tertiary); }
+  .save-banner-btn.primary { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+  .save-banner-btn.primary:hover { opacity: 0.88; }
+
+  /* Save toast (auto-save notification) */
+  .save-toast {
+    position: fixed; bottom: 18px; right: 18px;
+    background: var(--bg-success); color: var(--text-success); border: 1px solid var(--border-success);
+    border-radius: var(--radius-md); padding: 7px 14px; font-size: 12px; font-weight: 500;
+    z-index: 999; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+  }
+  .save-toast.show { opacity: 1; }
+
+  /* ── Phase 7: Specialization Paths ──────────────────────────────── */
+  .spec-screen-intro {
+    font-size: 13px; color: var(--text-secondary); text-align: center;
+    line-height: 1.6; margin-bottom: 1.5rem; padding: 0 0.5rem;
+  }
+  .spec-robot-name {
+    font-weight: 600; color: var(--text-primary);
+  }
+  .spec-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem;
+  }
+  .spec-card {
+    background: var(--bg-primary); border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-lg); padding: 1.25rem 1rem; cursor: pointer;
+    transition: all 0.15s; position: relative; overflow: hidden;
+  }
+  .spec-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .spec-card.selected { border-width: 2px; }
+  .spec-card-accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 99px 99px 0 0;
+  }
+  .spec-icon { font-size: 32px; margin-bottom: 10px; display: block; }
+  .spec-name { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .spec-tagline { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; }
+  .spec-bonuses { display: flex; flex-direction: column; gap: 3px; }
+  .spec-bonus-row {
+    display: flex; align-items: center; gap: 6px; font-size: 11px;
+  }
+  .spec-bonus-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .spec-bonus-label { color: var(--text-secondary); }
+  .spec-bonus-val { font-weight: 600; margin-left: auto; }
+
+  /* Active spec badge on career screen */
+  .spec-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; padding: 3px 10px; border-radius: 99px;
+    font-weight: 500; margin-top: 4px;
+  }
+  .spec-badge-icon { font-size: 13px; }
+
+  /* Spec card on career screen */
+  .spec-active-card {
+    border-radius: var(--radius-md); padding: 10px 12px;
+    margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 10px;
+    border: 0.5px solid; position: relative; overflow: hidden;
+  }
+  .spec-active-card-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .spec-active-card-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 2px; opacity: 0.7; }
+  .spec-active-card-name { font-size: 13px; font-weight: 600; }
+  .spec-active-card-desc { font-size: 11px; margin-top: 2px; opacity: 0.8; }
+
+  @media (max-width: 480px) {
+    .robot-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    body { padding: 0; }
+    .game-wrap { border-radius: 0; border: none; min-height: 100vh; }
+  }
+
+  /* ── Phase 8: Event System ───────────────────────────────────────── */
+
+  /* Event header banner */
+  .event-header {
+    border-radius: var(--radius-lg); padding: 1.25rem 1.25rem 1rem;
+    margin-bottom: 1.25rem; position: relative; overflow: hidden;
+    border: 1px solid;
+  }
+  .event-header-eyebrow {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 6px; opacity: 0.75;
+  }
+  .event-header-icon { font-size: 36px; margin-bottom: 8px; display: block; line-height: 1; }
+  .event-header-name { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .event-header-tagline { font-size: 12px; line-height: 1.6; opacity: 0.8; }
+  .event-header-accent {
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 4px; border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  }
+
+  /* Sponsor */
+  .event-sponsor { background: #fdf6e3; border-color: #e8c060; color: #6b3a00; }
+  .event-sponsor .event-header-accent { background: #e8a020; }
+  @media (prefers-color-scheme: dark) {
+    .event-sponsor { background: #2e1f00; border-color: #6b4a00; color: #f0c060; }
+  }
+
+  /* Black Market */
+  .event-blackmarket { background: #1a1a2e; border-color: #5a4a8a; color: #c8b8f5; }
+  .event-blackmarket .event-header-accent { background: #8860e0; }
+  @media (prefers-color-scheme: dark) {
+    .event-blackmarket { background: #0d0d1a; border-color: #5a4a8a; color: #c8b8f5; }
+  }
+
+  /* Training Camp */
+  .event-training { background: #e8f5e8; border-color: #70b870; color: #1a501a; }
+  .event-training .event-header-accent { background: #3a9a3a; }
+  @media (prefers-color-scheme: dark) {
+    .event-training { background: #0f2a0f; border-color: #3a6a3a; color: #90d890; }
+  }
+
+  /* Repair Facility */
+  .event-repair { background: #e8f1fb; border-color: #85b7eb; color: #0c447c; }
+  .event-repair .event-header-accent { background: #2a78d0; }
+  @media (prefers-color-scheme: dark) {
+    .event-repair { background: #042c53; border-color: #185fa5; color: #85b7eb; }
+  }
+
+  /* Consequence / tradeoff block */
+  .event-consequence {
+    border-radius: var(--radius-md); padding: 10px 12px;
+    margin-bottom: 1rem; border: 0.5px solid;
+  }
+  .event-consequence-label {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .event-consequence-rows { display: flex; flex-direction: column; gap: 4px; }
+  .event-consequence-row {
+    display: flex; align-items: center; gap: 8px; font-size: 12px;
+  }
+  .event-consequence-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  }
+  .event-consequence-dot.pos { background: #3a9a3a; }
+  .event-consequence-dot.neg { background: #c44444; }
+  .event-consequence-dot.neu { background: #8888aa; }
+
+  .event-consequence.mixed { background: var(--bg-warning); border-color: #e8c060; color: #5a3800; }
+  @media (prefers-color-scheme: dark) {
+    .event-consequence.mixed { background: #2a1800; border-color: #6b4a00; color: #e0a040; }
+  }
+  .event-consequence.good { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+  .event-consequence.info { background: var(--bg-info); border-color: var(--border-info); color: var(--text-info); }
+
+  /* Event choice buttons */
+  .event-choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem; }
+  .event-choice-btn {
+    background: var(--bg-primary); border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md); padding: 1rem 1.1rem;
+    text-align: left; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .event-choice-btn:hover { border-color: var(--border-primary); background: var(--bg-secondary); }
+  .event-choice-btn.accept:hover { border-color: #3a9a3a; background: #eaf5ea; }
+  .event-choice-btn.decline:hover { border-color: var(--border-secondary); }
+  .event-choice-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .event-choice-body { flex: 1; min-width: 0; }
+  .event-choice-label { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+  .event-choice-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+  .event-choice-tag {
+    display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 99px; letter-spacing: 0.05em;
+  }
+  .event-choice-tag.gain { background: #eaf3de; color: #27500a; border: 1px solid #c0dd97; }
+  .event-choice-tag.cost { background: #fcebeb; color: #791f1f; border: 1px solid #f09595; }
+  .event-choice-tag.neutral { background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border-secondary); }
+
+  /* Skip / pass button */
+  .event-skip-btn {
+    width: 100%; padding: 9px; border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-tertiary); background: transparent;
+    font-size: 12px; color: var(--text-tertiary); cursor: pointer;
+    font-family: var(--font); transition: background 0.1s; margin-top: 4px;
+  }
+  .event-skip-btn:hover { background: var(--bg-secondary); color: var(--text-secondary); }
+
+  /* Event toast for notification */
+  .event-toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #fdf6e3; color: #6b3a00; border: 1px solid #e8c060;
+    border-radius: var(--radius-lg); padding: 10px 20px; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.04em; z-index: 999; opacity: 0;
+    transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+  }
+  .event-toast.show { opacity: 1; }
+  @media (prefers-color-scheme: dark) {
+    .event-toast { background: #2e1f00; color: #f0c060; border-color: #6b4a00; }
+  }
+</style>
+</head>
+<body>
+<div class="game-wrap">
+  <div id="rank-up-toast" class="rank-up-toast">⬆ Rank Up!</div>
+  <div id="save-toast" class="save-toast">💾 Progress saved</div>
+
+  <div id="event-toast" class="event-toast">⚡ Event!</div>
+
+  <div id="screen-event" class="screen">
+    <h1 class="game-title">Event</h1>
+    <p class="game-sub" id="event-sub">A chance encounter</p>
+    <div id="event-header-wrap"></div>
+    <div id="event-consequence-wrap"></div>
+    <div class="event-choices" id="event-choices"></div>
+    <button class="event-skip-btn" id="event-skip-btn">Pass — continue to career</button>
+  </div>
+
+  <div id="screen-spec" class="screen">
+    <h1 class="game-title">Specialization</h1>
+    <p class="game-sub">Choose your path</p>
+    <p class="spec-screen-intro" id="spec-intro"></p>
+    <div class="spec-grid" id="spec-grid"></div>
+  </div>
+
+  <div id="screen-select" class="screen active">
+    <h1 class="game-title">Robot Ascension</h1>
+    <p class="game-sub">Professional Combat League</p>
+    <div id="save-banner"></div>
+    <p class="section-label">Choose your fighter</p>
+    <div class="robot-grid" id="robot-grid"></div>
+    <button class="btn btn-primary" id="btn-start">Deploy to Arena</button>
+  </div>
+
+  <div id="screen-career" class="screen">
+    <h1 class="game-title">Career</h1>
+    <div id="rank-banner-wrap"></div>
+    <div class="fight-progress-wrap" id="fight-progress-wrap"></div>
+    <div class="league-overview" id="league-overview">
+      <div class="league-overview-toggle" onclick="toggleLeagueOverview()">
+        <span class="league-overview-label">League overview</span>
+        <span class="league-overview-arrow" id="league-overview-arrow">▼</span>
+      </div>
+      <div class="league-overview-body" id="league-overview-body">
+        <div class="league-rank-rows" id="league-rank-rows"></div>
+      </div>
+    </div>
+    <div class="career-header">
+      <div class="info-card">
+        <div class="info-card-label">Fighter</div>
+        <div class="info-card-val" id="career-name">—</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Record</div>
+        <div class="info-card-val" id="career-wins">—</div>
+      </div>
+    </div>
+    <div id="career-skill-card"></div>
+    <p class="section-label">Combat stats</p>
+    <div class="stats-grid" id="career-stats"></div>
+    <hr>
+    <p class="section-label">Equipment</p>
+    <div class="equip-slots" id="career-equip"></div>
+    <hr>
+    <p class="section-label">Next opponent</p>
+    <div class="opponent-card" id="opponent-card"></div>
+    <div id="power-wrap"></div>
+    <button class="btn btn-primary" id="btn-fight" style="margin-top:1rem;">Start Fight</button>
+  </div>
+
+  <div id="screen-battle" class="screen">
+    <h1 class="game-title">Battle</h1>
+    <div class="career-header" style="margin-top:1rem;">
+      <div class="info-card" style="text-align:center;">
+        <div class="info-card-label" id="battle-p-name">—</div>
+        <div class="info-card-val" id="battle-p-hp">—</div>
+        <div class="battle-hp-wrap">
+          <div class="battle-hp-label">HP</div>
+          <div class="battle-hp-bar"><div class="battle-hp-fill player" id="bar-p" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="info-card" style="text-align:center;">
+        <div class="info-card-label" id="battle-e-name">—</div>
+        <div class="info-card-val" id="battle-e-hp">—</div>
+        <div class="battle-hp-wrap">
+          <div class="battle-hp-label">HP</div>
+          <div class="battle-hp-bar"><div class="battle-hp-fill enemy" id="bar-e" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="battle-log" id="battle-log">Calculating...</div>
+    <button class="btn" id="btn-battle-continue" style="display:none;">Continue</button>
+  </div>
+
+  <div id="screen-reward" class="screen">
+    <h1 class="game-title">Victory</h1>
+    <p class="game-sub" id="reward-sub">Choose an upgrade</p>
+
+    <div class="build-summary" id="build-summary">
+      <div class="build-summary-toggle" onclick="toggleBuildSummary()">
+        <span class="build-summary-toggle-label">Your current build</span>
+        <span class="build-summary-toggle-arrow" id="build-arrow">▼</span>
+      </div>
+      <div class="build-summary-body" id="build-summary-body">
+        <div class="build-summary-stats" id="build-stats"></div>
+        <div class="build-equip-row" id="build-equip"></div>
+      </div>
+    </div>
+
+    <div class="reward-tabs" id="reward-tabs">
+      <div class="reward-tab active" data-tab="stat" onclick="switchRewardTab('stat')">Stat Upgrade</div>
+      <div class="reward-tab" data-tab="equip" onclick="switchRewardTab('equip')">Equipment</div>
+    </div>
+    <div id="reward-panel-stat">
+      <div class="reward-grid" id="reward-grid"></div>
+    </div>
+    <div id="reward-panel-equip" style="display:none;">
+      <div class="equip-choices" id="equip-choices"></div>
+    </div>
+  </div>
+
+  <div id="screen-end" class="screen">
+    <div class="end-screen-icon" id="end-icon"></div>
+    <h2 class="end-title" id="end-title"></h2>
+    <p class="end-sub" id="end-sub"></p>
+    <div id="end-retry-wrap"></div>
+    <button class="btn" id="btn-restart" style="margin-top:8px;">Start New Run</button>
+  </div>
+
+</div>
+<script>
+// ── Save System ───────────────────────────────────────────────────────────────
+const SAVE_KEY = 'robot_ascension_save_v1';
+
+function saveGame() {
+  if (!G) return;
+  // Store only serialisable data — resolve equipment items to their ids so we
+  // can reconstruct them from EQUIPMENT on load (avoids stale object refs).
+  const equipIds = {};
+  Object.keys(G.equipment).forEach(cat => {
+    equipIds[cat] = G.equipment[cat] ? G.equipment[cat].id : null;
+  });
+  const payload = {
+    robotId:          G.robot.id,
+    stats:            { ...G.stats },
+    rank:             G.rank,
+    wins:             G.wins,
+    retries:          G.retries,
+    fightInRank:      G.fightInRank,
+    rankHistory:      { ...G.rankHistory },
+    specialization:   G.specialization || null,
+    nextRewardNoEquip: G.nextRewardNoEquip || false,
+    equipIds,
+    savedAt:          Date.now()
+  };
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    flashSaveToast();
+  } catch (e) {
+    // localStorage unavailable — silently continue
+  }
+}
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+}
+
+function restoreEquipment(equipIds) {
+  const result = { Weapon: null, Armor: null, Mobility: null, Systems: null };
+  Object.keys(equipIds).forEach(cat => {
+    const id = equipIds[cat];
+    if (!id) return;
+    const found = (EQUIPMENT[cat] || []).find(it => it.id === id);
+    if (found) result[cat] = { ...found, category: cat };
+  });
+  return result;
+}
+
+function flashSaveToast() {
+  const t = document.getElementById('save-toast');
+  if (!t) return;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function saveLabel(save) {
+  const robot = ROBOTS.find(r => r.id === save.robotId);
+  const rankName = RANK_NAMES[save.rank] || 'Rank ' + save.rank;
+  const name = robot ? robot.name : 'Unknown';
+  const ago = timeSince(save.savedAt);
+  return { name, rankName, wins: save.wins, ago };
+}
+
+function timeSince(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60)  return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  return Math.floor(s / 86400) + 'd ago';
+}
+
+function resumeSave(save) {
+  const robot = ROBOTS.find(r => r.id === save.robotId);
+  if (!robot) { clearSave(); renderSelectScreen(); return; }
+  const equipment = restoreEquipment(save.equipIds || {});
+
+  // Recompute stats from base + equipment (equipment stats are already baked
+  // into save.stats, so we just restore directly)
+  G = {
+    robot,
+    stats:            { ...save.stats },
+    rank:             save.rank,
+    wins:             save.wins,
+    retries:          save.retries ?? 1,
+    fightInRank:      save.fightInRank ?? 0,
+    rankHistory:      { ...(save.rankHistory || {}) },
+    specialization:   save.specialization || null,
+    nextRewardNoEquip: save.nextRewardNoEquip || false,
+    equipment
+  };
+  G.opponent = makeOpponent(G.rank);
+  renderCareerScreen();
+  show('career');
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
+const EQUIPMENT = {
+  Weapon: [
+    { id: 'plasma_blade',  name: 'Plasma Blade',    icon: '🗡️',  stats: { Attack: 10 } },
+    { id: 'rail_cannon',   name: 'Rail Cannon',     icon: '🔫',  stats: { Attack: 14, Speed: -3 } },
+    { id: 'shock_fist',    name: 'Shock Fist',      icon: '👊',  stats: { Attack: 8, CritChance: 8 } },
+    { id: 'void_lance',    name: 'Void Lance',      icon: '⚡',  stats: { Attack: 11, Defense: -2 } },
+  ],
+  Armor: [
+    { id: 'titanium_plating', name: 'Titanium Plating', icon: '🛡️', stats: { Defense: 14 } },
+    { id: 'nano_repair',      name: 'Nano Repair',      icon: '💉', stats: { HP: 40 } },
+    { id: 'ablative_shell',   name: 'Ablative Shell',   icon: '🔩', stats: { Defense: 9, HP: 15 } },
+    { id: 'reactive_plating', name: 'Reactive Plating', icon: '🪬', stats: { Defense: 11, Speed: -2 } },
+  ],
+  Mobility: [
+    { id: 'thrusters',    name: 'Thrusters',      icon: '🚀', stats: { Speed: 12 } },
+    { id: 'gyro_core',    name: 'Gyro Core',       icon: '🌀', stats: { Speed: 8, Defense: 4 } },
+    { id: 'dash_module',  name: 'Dash Module',     icon: '💨', stats: { Speed: 6, CritChance: 8 } },
+  ],
+  Systems: [
+    { id: 'targeting_ai', name: 'Targeting AI',    icon: '🎯', stats: { CritChance: 18 } },
+    { id: 'overcharge',   name: 'Overcharge Core', icon: '⚙️', stats: { Attack: 6, CritChance: 10 } },
+    { id: 'battle_comp',  name: 'Battle Computer', icon: '🖥️', stats: { Attack: 4, Defense: 4, Speed: 4 } },
+  ]
+};
+
+const SLOT_ICONS = { Weapon: '🗡️', Armor: '🛡️', Mobility: '🚀', Systems: '⚙️' };
+
+function statDesc(stats) {
+  return Object.entries(stats)
+    .map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + k)
+    .join(', ');
+}
+
+function pickEquipmentRewards(count = 3) {
+  const cats = Object.keys(EQUIPMENT);
+  const pool = [];
+  cats.forEach(cat => EQUIPMENT[cat].forEach(item => pool.push({ ...item, category: cat })));
+  const shuffled = pool.sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+const ROBOTS = [
+  {
+    id: 'titan',
+    name: 'Titan Mk-I',
+    emoji: '🦾',
+    bg: '#e6f1fb',
+    tagline: 'Armored powerhouse built for endurance.',
+    skill: 'Reinforced Plating',
+    skillDesc: '+25% Defense bonus applied during every fight',
+    strengths: ['High HP', 'High Defense'],
+    weaknesses: ['Low Speed'],
+    stats: { HP: 140, Attack: 20, Defense: 22, Speed: 9, CritChance: 5 }
+  },
+  {
+    id: 'viper',
+    name: 'Viper-X',
+    emoji: '⚡',
+    bg: '#faece7',
+    tagline: 'Lightning-fast striker with lethal precision.',
+    skill: 'Overclock',
+    skillDesc: '20% chance to surge Attack by +40% each battle — not guaranteed',
+    strengths: ['High Speed', 'High Crit'],
+    weaknesses: ['Low Defense'],
+    stats: { HP: 95, Attack: 27, Defense: 11, Speed: 24, CritChance: 22 }
+  },
+  {
+    id: 'nova',
+    name: 'Nova-7',
+    emoji: '🌟',
+    bg: '#eeedfe',
+    tagline: 'Adaptive combat AI — strong in all roles.',
+    skill: 'Adaptive Systems',
+    skillDesc: '+5% to all stats applied during every fight',
+    strengths: ['Balanced', 'Versatile'],
+    weaknesses: ['No specialty'],
+    stats: { HP: 115, Attack: 22, Defense: 17, Speed: 17, CritChance: 12 }
+  }
+];
+
+
+
+const REWARDS = [
+  { id: 'hp',  label: '+15 HP',     desc: 'Increase maximum HP',    icon: '❤️',  apply: s => s.HP += 15 },
+  { id: 'atk', label: '+4 Attack',  desc: 'Boost offensive power',  icon: '⚔️',  apply: s => s.Attack += 4 },
+  { id: 'def', label: '+4 Defense', desc: 'Strengthen armor',       icon: '🛡️',  apply: s => s.Defense += 4 },
+  { id: 'spd', label: '+4 Speed',   desc: 'Improve reaction time',  icon: '💨',  apply: s => s.Speed += 4 }
+];
+
+// ── Phase 7: Specialization Paths ────────────────────────────────────────────
+const SPECIALIZATIONS = {
+  titan: [
+    {
+      id: 'fortress',
+      name: 'Fortress',
+      icon: '🏰',
+      tagline: 'An immovable wall. The longer the fight, the more punishing your defense becomes.',
+      accentColor: '#185fa5',
+      cardBorder: 'var(--border-info)',
+      cardBg: 'var(--bg-info)',
+      textColor: 'var(--text-info)',
+      bonuses: [
+        { label: 'Defense', flat: 10, pct: null, icon: '🛡️', color: '#185fa5' },
+        { label: 'HP',      flat: 30, pct: null, icon: '❤️', color: '#3b8a3b' },
+        { label: 'Reinforced Plating bonus', flat: null, pct: '+35% Defense (up from +25%)', icon: '⬆️', color: '#7b76c5' }
+      ]
+    },
+    {
+      id: 'berserker',
+      name: 'Berserker',
+      icon: '🔥',
+      tagline: 'Throw the armor aside. Overwhelming force ends fights before they begin.',
+      accentColor: '#c04000',
+      cardBorder: 'var(--border-danger)',
+      cardBg: 'var(--bg-danger)',
+      textColor: 'var(--text-danger)',
+      bonuses: [
+        { label: 'Attack',     flat: 10, pct: null, icon: '⚔️', color: '#c04000' },
+        { label: 'CritChance', flat: 10, pct: null, icon: '💥', color: '#c45c00' },
+        { label: 'Speed',      flat: 4,  pct: null, icon: '💨', color: '#888' }
+      ]
+    }
+  ],
+  viper: [
+    {
+      id: 'assassin',
+      name: 'Assassin',
+      icon: '🎯',
+      tagline: 'One moment of distraction is all you need. Maximize crits, end it instantly.',
+      accentColor: '#7c2a0c',
+      cardBorder: '#f0a080',
+      cardBg: '#faece7',
+      textColor: '#7c2a0c',
+      bonuses: [
+        { label: 'CritChance', flat: 15, pct: null, icon: '💥', color: '#c45c00' },
+        { label: 'Attack',     flat: 8,  pct: null, icon: '⚔️', color: '#c04000' },
+        { label: 'Overclock Attack surge', flat: null, pct: '+55% (up from +40%)', icon: '⬆️', color: '#7b76c5' }
+      ]
+    },
+    {
+      id: 'hyperdrive',
+      name: 'Hyperdrive',
+      icon: '🚀',
+      tagline: 'Move so fast the enemy can\'t respond. Strike twice before they blink.',
+      accentColor: '#0a5c7c',
+      cardBorder: '#80c8f0',
+      cardBg: '#e0f4fb',
+      textColor: '#0a5c7c',
+      bonuses: [
+        { label: 'Speed',  flat: 14, pct: null, icon: '💨', color: '#0a5c7c' },
+        { label: 'Attack', flat: 5,  pct: null, icon: '⚔️', color: '#c04000' },
+        { label: 'Always moves first', flat: null, pct: 'Speed tie-break guaranteed', icon: '⚡', color: '#0a5c7c' }
+      ]
+    }
+  ],
+  nova: [
+    {
+      id: 'tactical',
+      name: 'Tactical',
+      icon: '🧠',
+      tagline: 'Every stat elevated. Relentless, adaptable, impossible to counter.',
+      accentColor: '#3c3489',
+      cardBorder: 'var(--border-secondary)',
+      cardBg: '#eeedfe',
+      textColor: '#3c3489',
+      bonuses: [
+        { label: 'All stats', flat: null, pct: '+8 each (HP +25)', icon: '📈', color: '#3c3489' },
+        { label: 'Adaptive Systems bonus', flat: null, pct: '+7% all stats (up from +5%)', icon: '⬆️', color: '#7b76c5' }
+      ]
+    },
+    {
+      id: 'ai_commander',
+      name: 'AI Commander',
+      icon: '🤖',
+      tagline: 'The machine mind perfected. Push Adaptive Systems to its absolute limit.',
+      accentColor: '#275022',
+      cardBorder: 'var(--border-success)',
+      cardBg: 'var(--bg-success)',
+      textColor: 'var(--text-success)',
+      bonuses: [
+        { label: 'Attack',  flat: 8,  pct: null, icon: '⚔️', color: '#c04000' },
+        { label: 'Defense', flat: 8,  pct: null, icon: '🛡️', color: '#185fa5' },
+        { label: 'Adaptive Systems bonus', flat: null, pct: '+12% all stats (up from +5%)', icon: '⬆️', color: '#7b76c5' }
+      ]
+    }
+  ]
+};
+
+function getSpecOptions(robotId) {
+  return SPECIALIZATIONS[robotId] || [];
+}
+
+function applySpecialization(spec, robotId) {
+  // Apply flat stat bonuses
+  if (robotId === 'titan') {
+    if (spec.id === 'fortress') {
+      G.stats.Defense += 10;
+      G.stats.HP += 30;
+    } else if (spec.id === 'berserker') {
+      G.stats.Attack += 10;
+      G.stats.CritChance += 10;
+      G.stats.Speed += 4;
+    }
+  } else if (robotId === 'viper') {
+    if (spec.id === 'assassin') {
+      G.stats.CritChance += 15;
+      G.stats.Attack += 8;
+    } else if (spec.id === 'hyperdrive') {
+      G.stats.Speed += 14;
+      G.stats.Attack += 5;
+    }
+  } else if (robotId === 'nova') {
+    if (spec.id === 'tactical') {
+      G.stats.HP += 25;
+      G.stats.Attack += 8;
+      G.stats.Defense += 8;
+      G.stats.Speed += 8;
+      G.stats.CritChance += 8;
+    } else if (spec.id === 'ai_commander') {
+      G.stats.Attack += 8;
+      G.stats.Defense += 8;
+    }
+  }
+  G.specialization = spec.id;
+}
+
+// Returns the effective skill multiplier given chosen specialization
+function getSkillMultiplier(robotId, specId) {
+  if (robotId === 'titan') {
+    return specId === 'fortress' ? 1.35 : 1.25; // fortress upgrades Reinforced Plating
+  }
+  if (robotId === 'nova') {
+    if (specId === 'tactical')     return 1.07;
+    if (specId === 'ai_commander') return 1.12;
+    return 1.05;
+  }
+  return null; // viper uses overclock which is separate
+}
+
+function getOverclockSurge(specId) {
+  // Assassin path upgrades Overclock surge from 40% to 55%
+  return specId === 'assassin' ? 0.55 : 0.40;
+}
+
+function isHyperdrive(specId) {
+  return specId === 'hyperdrive';
+}
+
+function renderSpecScreen() {
+  const robot = G.robot;
+  const specs = getSpecOptions(robot.id);
+
+  document.getElementById('spec-intro').innerHTML =
+    'You\'ve proven yourself in the lower ranks. Now <span class="spec-robot-name">' + robot.name + '</span> must evolve. ' +
+    'Choose a path — this shapes the rest of your run.';
+
+  const grid = document.getElementById('spec-grid');
+  grid.innerHTML = '';
+
+  specs.forEach(spec => {
+    const card = document.createElement('div');
+    card.className = 'spec-card';
+
+    // Resolve CSS variable colors for inline styles
+    const accentColor = spec.accentColor;
+
+    const bonusRows = spec.bonuses.map(b => {
+      const valText = b.flat !== null
+        ? (b.flat > 0 ? '+' : '') + b.flat
+        : b.pct;
+      return '<div class="spec-bonus-row">' +
+        '<div class="spec-bonus-dot" style="background:' + b.color + '"></div>' +
+        '<span class="spec-bonus-label">' + b.icon + ' ' + b.label + '</span>' +
+        '<span class="spec-bonus-val" style="color:' + b.color + '">' + valText + '</span>' +
+      '</div>';
+    }).join('');
+
+    card.innerHTML =
+      '<div class="spec-card-accent" style="background:' + accentColor + '"></div>' +
+      '<span class="spec-icon">' + spec.icon + '</span>' +
+      '<div class="spec-name">' + spec.name + '</div>' +
+      '<div class="spec-tagline">' + spec.tagline + '</div>' +
+      '<div class="spec-bonuses">' + bonusRows + '</div>';
+
+    card.onclick = () => {
+      applySpecialization(spec, robot.id);
+      saveGame();
+      renderCareerScreen();
+      show('career');
+      setTimeout(() => showRankUpToast('🔓 ' + spec.name + ' path unlocked!'), 300);
+    };
+
+    grid.appendChild(card);
+  });
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
+
+// Fights required to clear each rank before advancing
+const RANK_FIGHTS = {
+  10: 3, 9: 3, 8: 4, 7: 4, 6: 5, 5: 5, 4: 5, 3: 5, 2: 3, 1: 1
+};
+
+const RANK_NAMES = {
+  10: 'Bronze Circuit',   9: 'Iron League',
+  8:  'Steel Division',   7: 'Chrome Conference',
+  6:  'Titanium Series',  5: 'Platinum Zone',
+  4:  'Diamond Circuit',  3: 'Obsidian League',
+  2:  'Apex Division',    1: 'Championship'
+};
+// ─────────────────────────────────────────────────────────────────────────────
+
+function powerScore(s, robot, specId) {
+  specId = specId || (G && G.specialization) || null;
+  if (robot && robot.id === 'nova') {
+    const mult = getSkillMultiplier ? getSkillMultiplier('nova', specId) : 1.05;
+    const ns = { HP: s.HP * mult, Attack: s.Attack * mult, Defense: s.Defense * mult, Speed: s.Speed * mult };
+    return ns.Attack * 2 + ns.Defense * 1.5 + ns.Speed + ns.HP / 5;
+  }
+  let def = s.Defense;
+  if (robot && robot.id === 'titan') {
+    const mult = getSkillMultiplier ? getSkillMultiplier('titan', specId) : 1.25;
+    def *= mult;
+  }
+  return s.Attack * 2 + def * 1.5 + s.Speed + s.HP / 5;
+}
+
+// Returns { score, activatedSkill, skillDetail } so the battle log can describe what happened
+function powerScoreWithSkill(s, robot) {
+  let score = s.Attack * 2 + s.Defense * 1.5 + s.Speed + s.HP / 5;
+  let activatedSkill = false;
+  let skillDetail = '';
+
+  if (robot && robot.id === 'titan') {
+    const bonusDef = s.Defense * 0.25;
+    score = s.Attack * 2 + (s.Defense + bonusDef) * 1.5 + s.Speed + s.HP / 5;
+    activatedSkill = true;
+    skillDetail = 'Defense boosted by ' + Math.round(bonusDef) + ' pts (+25%)';
+  } else if (robot && robot.id === 'nova') {
+    const ns = {
+      HP: s.HP * 1.05,
+      Attack: s.Attack * 1.05,
+      Defense: s.Defense * 1.05,
+      Speed: s.Speed * 1.05
+    };
+    score = ns.Attack * 2 + ns.Defense * 1.5 + ns.Speed + ns.HP / 5;
+    activatedSkill = true;
+    skillDetail = 'All stats amplified by 5%';
+  } else if (robot && robot.id === 'viper') {
+    if (Math.random() < 0.20) {
+      const bonusAttack = Math.round(s.Attack * 0.40); // 40% bonus attack on overclock
+      score = (s.Attack + bonusAttack) * 2 + s.Defense * 1.5 + s.Speed + s.HP / 5;
+      activatedSkill = true;
+      skillDetail = 'Attack surged by +' + bonusAttack + ' pts (Overclock fired!)';
+    }
+  }
+
+  return { score, activatedSkill, skillDetail };
+}
+
+// ── Phase 5: Opponent Archetypes ──────────────────────────────────────────────
+const ARCHETYPES = {
+  Juggernaut: {
+    label: 'Juggernaut',
+    emoji: '🦾',
+    tagline: 'Near-indestructible. Grind it down or lose.',
+    badge: { bg: '#e6f1fb', color: '#0c447c', border: '#85b7eb' },
+    // Multipliers applied to the base scaled stats
+    multipliers: { HP: 1.9, Attack: 0.85, Defense: 1.8, Speed: 0.7, CritChance: 0.6 }
+  },
+  Assassin: {
+    label: 'Assassin',
+    emoji: '⚡',
+    tagline: 'Blink and it\'s over. Speed and crits kill.',
+    badge: { bg: '#faece7', color: '#7c2a0c', border: '#f0a080' },
+    multipliers: { HP: 0.8, Attack: 1.05, Defense: 0.7, Speed: 1.9, CritChance: 2.2 }
+  },
+  Duelist: {
+    label: 'Duelist',
+    emoji: '⚔️',
+    tagline: 'Relentless aggression. Pure offensive output.',
+    badge: { bg: '#faeeda', color: '#6b3a00', border: '#e8c070' },
+    multipliers: { HP: 1.0, Attack: 1.8, Defense: 0.9, Speed: 1.1, CritChance: 1.0 }
+  },
+  Artillery: {
+    label: 'Artillery',
+    emoji: '🔫',
+    tagline: 'Devastating firepower. Glass cannon — hit it fast.',
+    badge: { bg: '#fcebeb', color: '#791f1f', border: '#f09595' },
+    multipliers: { HP: 0.85, Attack: 2.1, Defense: 0.5, Speed: 0.8, CritChance: 0.9 }
+  },
+  Balanced: {
+    label: 'Balanced',
+    emoji: '🤖',
+    tagline: 'No obvious weaknesses. No obvious openings.',
+    badge: { bg: '#eeedfe', color: '#3c3489', border: '#c4c0f5' },
+    multipliers: { HP: 1.0, Attack: 1.0, Defense: 1.0, Speed: 1.0, CritChance: 1.0 }
+  }
+};
+
+// Base stats at Rank 10 (100%). Scaled by rank before archetype multipliers.
+const BASE_OPP_STATS = { HP: 85, Attack: 16, Defense: 11, Speed: 10, CritChance: 8 };
+
+// Stat scaling: Rank 10 = 100%, Rank 5 = 150%, Rank 1 = champion
+function rankScale(rank) {
+  if (rank >= 10) return 1.0;
+  if (rank <= 2)  return 1.65;
+  // linear interpolation between rank 10 (1.0) and rank 2 (1.65)
+  return 1.0 + (10 - rank) / 8 * 0.65;
+}
+
+function makeOpponent(rank) {
+  if (rank === 1) {
+    return {
+      name: 'OMEGA PRIME', emoji: '💀', isChamp: true,
+      archetype: null, archetypeLabel: 'Champion',
+      archetypeBadge: { bg: '#2a0a0a', color: '#f09595', border: '#a32d2d' },
+      archetypeTagline: 'The apex predator of the league. Legend Protocol active.',
+      stats: { HP: 200, Attack: 38, Defense: 28, Speed: 22, CritChance: 18 }
+    };
+  }
+
+  const archetypeKeys = Object.keys(ARCHETYPES);
+  const key = archetypeKeys[Math.floor(Math.random() * archetypeKeys.length)];
+  const arch = ARCHETYPES[key];
+  const scale = rankScale(rank);
+
+  const names = {
+    Juggernaut: ['Iron Golem', 'Siege Bot', 'Fortress Mech', 'Bulwark Prime', 'Rampart Unit'],
+    Assassin:   ['Circuit Reaper', 'Phantom Strike', 'Shadow Protocol', 'Null Blade', 'Wraith-9'],
+    Duelist:    ['Combat Wraith', 'Steel Phantom', 'Blade Engine', 'Apex Striker', 'Duel-Core'],
+    Artillery:  ['Rail Titan', 'Dread Cannon', 'War Engine', 'Siege Breaker', 'Hellfire Mk-II'],
+    Balanced:   ['Battle Titan', 'Apex Predator', 'Unit-7', 'Standard Issue', 'Combat Drone']
+  };
+  const pool = names[key];
+  const name = pool[Math.floor(Math.random() * pool.length)];
+
+  const stats = {};
+  Object.keys(BASE_OPP_STATS).forEach(stat => {
+    stats[stat] = Math.round(BASE_OPP_STATS[stat] * scale * arch.multipliers[stat]);
+  });
+  // Floor minimums so nothing is trivially 0
+  stats.HP         = Math.max(stats.HP, 20);
+  stats.Attack     = Math.max(stats.Attack, 4);
+  stats.Defense    = Math.max(stats.Defense, 2);
+  stats.Speed      = Math.max(stats.Speed, 3);
+  stats.CritChance = Math.max(stats.CritChance, 2);
+
+  return {
+    name,
+    emoji: arch.emoji,
+    archetype: key,
+    archetypeLabel: arch.label,
+    archetypeBadge: arch.badge,
+    archetypeTagline: arch.tagline,
+    stats
+  };
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function renderSelectScreen() {
+  // ── Save banner ─────────────────────────────────────────────────────────────
+  const saveBanner = document.getElementById('save-banner');
+  const existingSave = loadSave();
+  if (existingSave) {
+    const { name, rankName, wins, ago } = saveLabel(existingSave);
+    saveBanner.innerHTML =
+      '<div class="save-banner">' +
+        '<div class="save-banner-icon">💾</div>' +
+        '<div class="save-banner-info">' +
+          '<div class="save-banner-title">' + name + ' — ' + rankName + '</div>' +
+          '<div class="save-banner-sub">' + wins + ' wins · saved ' + ago + '</div>' +
+        '</div>' +
+        '<div class="save-banner-actions">' +
+          '<button class="save-banner-btn" id="btn-delete-save">Discard</button>' +
+          '<button class="save-banner-btn primary" id="btn-continue-save">Continue</button>' +
+        '</div>' +
+      '</div>';
+    document.getElementById('btn-continue-save').onclick = () => resumeSave(existingSave);
+    document.getElementById('btn-delete-save').onclick = () => {
+      clearSave();
+      saveBanner.innerHTML = '';
+    };
+  } else {
+    saveBanner.innerHTML = '';
+  }
+
+  const grid = document.getElementById('robot-grid');
+  grid.innerHTML = '';
+  let sel = null;
+
+  ROBOTS.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'robot-card';
+    card.innerHTML =
+      '<div class="robot-avatar" style="background:' + r.bg + '">' + r.emoji + '</div>' +
+      '<div class="robot-name">' + r.name + '</div>' +
+      '<div class="robot-tagline">' + r.tagline + '</div>' +
+      Object.entries(r.stats).map(([k,v]) =>
+        '<div class="stat-row"><span class="stat-label">' + k + '</span><span class="stat-val">' + v + '</span></div>'
+      ).join('') +
+      '<div class="tag-row">' +
+        r.strengths.map(s => '<span class="tag tag-str">' + s + '</span>').join('') +
+        r.weaknesses.map(s => '<span class="tag tag-weak">' + s + '</span>').join('') +
+      '</div>';
+
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.robot-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      sel = r;
+    });
+    grid.appendChild(card);
+  });
+
+  document.getElementById('btn-start').onclick = () => {
+    if (!sel) { alert('Select a robot first.'); return; }
+    G = { robot: sel, stats: { ...sel.stats }, rank: 10, wins: 0, retries: 1,
+          equipment: { Weapon: null, Armor: null, Mobility: null, Systems: null },
+          fightInRank: 0,
+          rankHistory: {},
+          specialization: null,
+          nextRewardNoEquip: false
+        };
+    G.opponent = makeOpponent(G.rank);
+    saveGame();
+    renderCareerScreen();
+    show('career');
+  };
+}
+
+function toggleLeagueOverview() {
+  const body = document.getElementById('league-overview-body');
+  const arrow = document.getElementById('league-overview-arrow');
+  const open = body.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+}
+
+function renderActiveSpecCard() {
+  if (!G.specialization) return '';
+  const specs = getSpecOptions(G.robot.id);
+  const spec = specs.find(s => s.id === G.specialization);
+  if (!spec) return '';
+
+  // Build the bonus summary line
+  const bonusSummary = spec.bonuses.map(b => {
+    const val = b.flat !== null ? ((b.flat > 0 ? '+' : '') + b.flat + ' ' + b.label) : (b.label + ': ' + b.pct);
+    return val;
+  }).join(' · ');
+
+  // Determine inline colors — spec cards use CSS vars or literal hex
+  const accent = spec.accentColor;
+
+  return '<div class="spec-active-card" style="background:' + spec.cardBg.replace('var(--bg-info)', '#e6f1fb').replace('var(--bg-danger)', '#fcebeb').replace('var(--bg-success)', '#eaf3de').replace('#e0f4fb','#e0f4fb').replace('#eeedfe','#eeedfe') + ';border-color:' + accent + '20;margin-bottom:1rem;">' +
+    '<div style="position:absolute;top:0;left:0;right:0;height:2px;background:' + accent + ';border-radius:99px 99px 0 0"></div>' +
+    '<div class="spec-active-card-icon">' + spec.icon + '</div>' +
+    '<div style="flex:1;">' +
+      '<div class="spec-active-card-label" style="color:' + accent + '">Specialization Path</div>' +
+      '<div class="spec-active-card-name" style="color:' + accent + '">' + spec.name + '</div>' +
+      '<div class="spec-active-card-desc" style="color:' + accent + '">' + bonusSummary + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderCareerScreen() {
+  const rank = G.rank;
+  const fightsNeeded = RANK_FIGHTS[rank];
+  const fightsDone = G.fightInRank;
+  const rankName = RANK_NAMES[rank];
+  const isChamp = rank === 1;
+
+  // ── Rank banner ─────────────────────────────────────────────────────────────
+  document.getElementById('rank-banner-wrap').innerHTML =
+    '<div class="rank-banner">' +
+      '<div class="rank-banner-badge' + (isChamp ? ' champ' : '') + '">' +
+        (isChamp ? '👑' : rank) +
+      '</div>' +
+      '<div class="rank-banner-info">' +
+        '<div class="rank-banner-title">' + rankName + '</div>' +
+        '<div class="rank-banner-sub">' +
+          (isChamp
+            ? 'Champion Fight — one battle decides all'
+            : 'Fight ' + (fightsDone + 1) + ' of ' + fightsNeeded + ' to advance') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  // ── Fight progress pips ─────────────────────────────────────────────────────
+  const progressWrap = document.getElementById('fight-progress-wrap');
+  if (!isChamp) {
+    let pips = '';
+    for (let i = 0; i < fightsNeeded; i++) {
+      const cls = i < fightsDone ? 'won' : i === fightsDone ? 'active' : '';
+      pips += '<div class="fight-pip ' + cls + '"></div>';
+    }
+    progressWrap.innerHTML =
+      '<div class="fight-progress-header">' +
+        '<span class="fight-progress-label">Rank ' + rank + ' progress</span>' +
+        '<span class="fight-progress-count">' + fightsDone + ' / ' + fightsNeeded + ' wins</span>' +
+      '</div>' +
+      '<div class="fight-pips">' + pips + '</div>';
+  } else {
+    progressWrap.innerHTML = '';
+  }
+
+  // ── League overview ─────────────────────────────────────────────────────────
+  const rows = document.getElementById('league-rank-rows');
+  rows.innerHTML = '';
+  for (let r = 10; r >= 1; r--) {
+    const rName = RANK_NAMES[r];
+    const rFights = RANK_FIGHTS[r];
+    const isDone = r > rank || (r === rank && G.fightInRank >= rFights && r !== 1);
+    const isActive = r === rank;
+    const isLocked = r < rank;
+    const isChampRow = r === 1;
+
+    let rowCls = 'league-rank-row';
+    if (isDone)   rowCls += ' rank-done';
+    else if (isActive) rowCls += ' rank-active';
+    else if (isLocked) rowCls += ' rank-locked';
+    if (isChampRow && isActive) rowCls += ' rank-champ';
+
+    let badgeCls = 'league-rank-badge';
+    if (isChampRow) badgeCls += ' rank-champ-badge'; // handled in CSS via parent
+
+    const winsInThisRank = r > rank ? (G.rankHistory[r] || RANK_FIGHTS[r]) : (r === rank ? fightsDone : 0);
+
+    let pips = '';
+    if (!isChampRow) {
+      for (let i = 0; i < rFights; i++) {
+        const pipCls = i < winsInThisRank ? 'league-pip won' : (isActive && i === winsInThisRank ? 'league-pip active' : 'league-pip');
+        pips += '<div class="' + pipCls + '"></div>';
+      }
+    } else {
+      pips = isDone ? '<div class="league-pip won"></div>' : (isActive ? '<div class="league-pip active"></div>' : '<div class="league-pip"></div>');
+    }
+
+    rows.innerHTML +=
+      '<div class="' + rowCls + '">' +
+        '<div class="' + badgeCls + '">' + (isChampRow ? '👑' : r) + '</div>' +
+        '<div class="league-rank-name">' + rName + '</div>' +
+        '<div class="league-rank-pips">' + pips + '</div>' +
+      '</div>';
+  }
+
+  // ── Fighter info ─────────────────────────────────────────────────────────────
+  document.getElementById('career-name').textContent = G.robot.name;
+  document.getElementById('career-wins').textContent = G.wins + ' W';
+
+  // ── Skill card ───────────────────────────────────────────────────────────────
+  const skillIcons = { titan: '🦾', viper: '⚡', nova: '🌟' };
+  document.getElementById('career-skill-card').innerHTML =
+    '<div class="skill-card">' +
+      '<div class="skill-card-icon">' + skillIcons[G.robot.id] + '</div>' +
+      '<div>' +
+        '<div class="skill-card-label">Passive Skill</div>' +
+        '<div class="skill-card-name">' + G.robot.skill + '</div>' +
+        '<div class="skill-card-desc">' + G.robot.skillDesc + '</div>' +
+      '</div>' +
+    '</div>' +
+    renderActiveSpecCard();
+
+  // ── Stats ────────────────────────────────────────────────────────────────────
+  document.getElementById('career-stats').innerHTML = Object.entries(G.stats).map(([k,v]) =>
+    '<div class="stat-chip"><div class="stat-chip-label">' + k + '</div><div class="stat-chip-val">' + Math.round(v) + '</div></div>'
+  ).join('');
+
+  // ── Equipment slots ──────────────────────────────────────────────────────────
+  const equipEl = document.getElementById('career-equip');
+  equipEl.innerHTML = Object.keys(G.equipment).map(cat => {
+    const item = G.equipment[cat];
+    return '<div class="equip-slot' + (item ? '' : ' empty') + '">' +
+      '<div class="equip-slot-icon">' + (item ? item.icon : SLOT_ICONS[cat]) + '</div>' +
+      '<div class="equip-slot-text">' +
+        '<div class="equip-slot-cat">' + cat + '</div>' +
+        '<div class="equip-slot-name">' + (item ? item.name : 'Empty') + '</div>' +
+        (item ? '<div class="equip-slot-stat">' + statDesc(item.stats) + '</div>' : '') +
+      '</div></div>';
+  }).join('');
+
+  // ── Opponent card ────────────────────────────────────────────────────────────
+  const opp = G.opponent;
+  const badge = opp.archetypeBadge || {};
+  const badgeStyle = badge.bg
+    ? `background:${badge.bg};color:${badge.color};border:1px solid ${badge.border};`
+    : '';
+  document.getElementById('opponent-card').innerHTML =
+    '<div class="opp-header">' +
+      '<div class="opp-avatar" style="background:' + (badge.bg || 'var(--bg-danger)') + '">' + opp.emoji + '</div>' +
+      '<div style="flex:1;min-width:0;">' +
+        '<div class="opp-name">' + opp.name + '</div>' +
+        '<div class="opp-rank">' + (opp.isChamp ? '⚠️ Champion — Final Fight' : 'Rank ' + rank + ' Defender · Fight ' + (fightsDone + 1) + '/' + fightsNeeded) + '</div>' +
+        (opp.archetypeLabel ? '<div style="margin-top:5px;"><span class="tag" style="' + badgeStyle + 'font-size:10px;padding:2px 8px;">' + opp.archetypeLabel + '</span></div>' : '') +
+      '</div>' +
+    '</div>' +
+    (opp.archetypeTagline ? '<div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;font-style:italic;">' + opp.archetypeTagline + '</div>' : '') +
+    Object.entries(opp.stats).map(([k,v]) =>
+      '<div class="stat-row"><span class="stat-label">' + k + '</span><span class="stat-val">' + v + '</span></div>'
+    ).join('');
+
+  // ── Win probability bar ──────────────────────────────────────────────────────
+  const ps = powerScore(G.stats, G.robot);
+  const es = powerScore(opp.stats, null);
+  const chance = Math.round(ps / (ps + es) * 100);
+  document.getElementById('power-wrap').innerHTML =
+    '<div class="power-bar-wrap">' +
+      '<div class="power-label"><span>Win probability</span><span>' + chance + '%</span></div>' +
+      '<div class="power-bar"><div class="power-fill" style="width:' + chance + '%"></div></div>' +
+    '</div>';
+
+  document.getElementById('btn-fight').onclick = runBattle;
+}
+
+function simulateBattle(playerStats, playerRobot, oppStats) {
+  const specId = G.specialization || null;
+
+  // Apply Titan's passive Defense bonus permanently for the fight
+  let pAtk = playerStats.Attack;
+  let pDef = playerStats.Defense;
+  let pSpd = playerStats.Speed;
+  let pCrit = playerStats.CritChance;
+  let pHP = playerStats.HP;
+
+  if (playerRobot.id === 'titan') {
+    const mult = getSkillMultiplier('titan', specId);
+    pDef = Math.round(pDef * mult);
+  } else if (playerRobot.id === 'nova') {
+    const mult = getSkillMultiplier('nova', specId);
+    pAtk   = Math.round(pAtk   * mult);
+    pDef   = Math.round(pDef   * mult);
+    pSpd   = Math.round(pSpd   * mult);
+    pCrit  = Math.round(pCrit  * mult);
+    pHP    = Math.round(pHP    * mult);
+  }
+
+  // Viper Overclock: 20% chance to surge Attack (surge % scales with spec)
+  let overclockFired = false;
+  if (playerRobot.id === 'viper' && Math.random() < 0.20) {
+    const surgeRate = getOverclockSurge(specId);
+    const bonus = Math.round(pAtk * surgeRate);
+    pAtk += bonus;
+    overclockFired = true;
+  }
+
+  // Hyperdrive: always moves first (guaranteed speed tie-break)
+  const alwaysFirst = playerRobot.id === 'viper' && isHyperdrive(specId);
+
+  const p = { name: playerRobot.name, atk: pAtk, def: pDef, spd: pSpd, crit: pCrit, hp: pHP, maxHP: pHP };
+  const e = { name: oppStats.name || 'Enemy', atk: oppStats.Attack, def: oppStats.Defense,
+               spd: oppStats.Speed, crit: oppStats.CritChance, hp: oppStats.HP, maxHP: oppStats.HP };
+
+  const log = [];
+  const MAX_ROUNDS = 60;
+
+  // Skill activation preamble
+  if (playerRobot.id === 'titan') {
+    const mult = getSkillMultiplier('titan', specId);
+    const pctLabel = Math.round((mult - 1) * 100) + '%';
+    log.push({ type: 'skill', text: '◈ Reinforced Plating — Defense boosted to ' + pDef + ' (+' + pctLabel + ')' });
+  } else if (playerRobot.id === 'nova') {
+    const mult = getSkillMultiplier('nova', specId);
+    const pctLabel = Math.round((mult - 1) * 100) + '%';
+    log.push({ type: 'skill', text: '◈ Adaptive Systems — all stats amplified +' + pctLabel });
+  } else if (overclockFired) {
+    const surgeRate = getOverclockSurge(specId);
+    log.push({ type: 'skill-trigger', text: '⚡ Overclock fires — Attack surged to ' + pAtk + '! (+' + Math.round(surgeRate * 100) + '%)' });
+  } else if (playerRobot.id === 'viper') {
+    log.push({ type: 'skill', text: '◇ Overclock on standby — did not fire' });
+  }
+
+  if (alwaysFirst) {
+    log.push({ type: 'skill', text: '◈ Hyperdrive — always strikes first' });
+  }
+
+  for (let round = 1; round <= MAX_ROUNDS; round++) {
+    // Determine who attacks first each round
+    let first, second;
+    if (alwaysFirst) {
+      [first, second] = [p, e];
+    } else {
+      [first, second] = p.spd >= e.spd ? [p, e] : [e, p];
+    }
+
+    log.push({ type: 'round', text: 'Round ' + round });
+
+    // First attacker strikes
+    let dmg1 = Math.max(1, first.atk - second.def / 2);
+    const crit1 = Math.random() * 100 < first.crit;
+    if (crit1) dmg1 = Math.round(dmg1 * 2);
+    dmg1 = Math.round(dmg1);
+    second.hp -= dmg1;
+    log.push({ type: crit1 ? 'crit' : 'hit', attacker: first.name, defender: second.name, dmg: dmg1, crit: crit1,
+      pHP: Math.max(0, p.hp), eHP: Math.max(0, e.hp) });
+    if (second.hp <= 0) { second.hp = 0; break; }
+
+    // Second attacker strikes
+    let dmg2 = Math.max(1, second.atk - first.def / 2);
+    const crit2 = Math.random() * 100 < second.crit;
+    if (crit2) dmg2 = Math.round(dmg2 * 2);
+    dmg2 = Math.round(dmg2);
+    first.hp -= dmg2;
+    log.push({ type: crit2 ? 'crit' : 'hit', attacker: second.name, defender: first.name, dmg: dmg2, crit: crit2,
+      pHP: Math.max(0, p.hp), eHP: Math.max(0, e.hp) });
+    if (first.hp <= 0) { first.hp = 0; break; }
+  }
+
+  const playerWon = p.hp > 0;
+  log.push({ type: playerWon ? 'win' : 'loss',
+    text: playerWon
+      ? '✓ ' + p.name + ' wins! (' + Math.max(0,p.hp) + ' HP remaining)'
+      : '✗ ' + p.name + ' has been defeated.' });
+
+  return { log, playerWon, playerFinalHP: Math.max(0, p.hp), playerMaxHP: p.maxHP, enemyFinalHP: Math.max(0, e.hp), enemyMaxHP: e.maxHP };
+}
+
+function entryToHTML(entry) {
+  if (entry.type === 'round')         return '<span class="log-round">— ' + entry.text + ' —</span>';
+  if (entry.type === 'skill')         return '<span class="log-skill">' + entry.text + '</span>';
+  if (entry.type === 'skill-trigger') return '<span class="log-skill-trigger">' + entry.text + '</span>';
+  if (entry.type === 'crit')          return '<span class="log-crit">💥 ' + entry.attacker + ' lands a CRITICAL HIT for ' + entry.dmg + ' dmg!</span>';
+  if (entry.type === 'hit')           return '<span class="log-hit">' + entry.attacker + ' attacks for ' + entry.dmg + ' dmg</span>';
+  if (entry.type === 'win')           return '<br><span class="log-win">' + entry.text + '</span>';
+  if (entry.type === 'loss')          return '<br><span class="log-loss">' + entry.text + '</span>';
+  return '';
+}
+
+function updateHPDisplay(pHP, pMaxHP, eHP, eMaxHP) {
+  document.getElementById('battle-p-hp').textContent = pHP + ' / ' + pMaxHP;
+  document.getElementById('battle-e-hp').textContent = eHP + ' / ' + eMaxHP;
+  document.getElementById('bar-p').style.width = Math.round(pHP / pMaxHP * 100) + '%';
+  document.getElementById('bar-e').style.width = Math.round(eHP / eMaxHP * 100) + '%';
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function playBattleLog(result) {
+  const el = document.getElementById('battle-log');
+  el.innerHTML = '';
+
+  const DELAYS = { round: 500, skill: 300, 'skill-trigger': 400, hit: 280, crit: 380, win: 200, loss: 200 };
+
+  for (const entry of result.log) {
+    const html = entryToHTML(entry);
+    if (!html) continue;
+
+    // Append new line
+    const line = document.createElement('span');
+    line.innerHTML = html;
+    line.style.opacity = '0';
+    line.style.transition = 'opacity 0.18s';
+    if (el.innerHTML) el.appendChild(document.createElement('br'));
+    el.appendChild(line);
+    requestAnimationFrame(() => { line.style.opacity = '1'; });
+    el.scrollTop = el.scrollHeight;
+
+    // Update HP bars live on attack entries
+    if ((entry.type === 'hit' || entry.type === 'crit') && entry.pHP !== undefined) {
+      updateHPDisplay(entry.pHP, result.playerMaxHP, entry.eHP, result.enemyMaxHP);
+    }
+
+    await delay(DELAYS[entry.type] || 300);
+  }
+
+  // Show continue button after playback finishes
+  const win = result.playerWon;
+  const btn = document.getElementById('btn-battle-continue');
+  btn.style.display = 'block';
+  btn.className = 'btn ' + (win ? 'btn-success' : 'btn-danger');
+  btn.textContent = win ? (result.isChamp ? 'You are Champion!' : 'Claim Reward') : 'See Result';
+}
+
+function runBattle() {
+  const opp = G.opponent;
+
+  document.getElementById('battle-p-name').textContent = G.robot.name;
+  document.getElementById('battle-e-name').textContent = opp.archetypeLabel
+    ? opp.name + ' [' + opp.archetypeLabel + ']'
+    : opp.name;
+
+  const result = simulateBattle(G.stats, G.robot, opp.stats);
+  result.isChamp = opp.isChamp;
+  const playerWon = result.playerWon;
+
+  // Set HP bars to full at fight start
+  updateHPDisplay(G.stats.HP, G.stats.HP, opp.stats.HP, opp.stats.HP);
+  document.getElementById('battle-p-hp').textContent = G.stats.HP + ' / ' + G.stats.HP;
+  document.getElementById('battle-e-hp').textContent = opp.stats.HP + ' / ' + opp.stats.HP;
+  document.getElementById('btn-battle-continue').style.display = 'none';
+
+  document.getElementById('btn-battle-continue').onclick = () => {
+    if (playerWon) {
+      if (opp.isChamp) { endGame(true); return; }
+      G.wins++;
+      renderRewardScreen();
+      show('reward');
+    } else {
+      endGame(false);
+    }
+  };
+
+  show('battle');
+  playBattleLog(result);
+}
+
+function switchRewardTab(tab) {
+  document.querySelectorAll('.reward-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('reward-panel-stat').style.display = tab === 'stat' ? '' : 'none';
+  document.getElementById('reward-panel-equip').style.display = tab === 'equip' ? '' : 'none';
+}
+
+function equipItem(item) {
+  const cat = item.category;
+  // Remove old item's stats
+  if (G.equipment[cat]) {
+    Object.entries(G.equipment[cat].stats).forEach(([k, v]) => G.stats[k] -= v);
+  }
+  // Apply new item's stats
+  Object.entries(item.stats).forEach(([k, v]) => G.stats[k] = (G.stats[k] || 0) + v);
+  G.equipment[cat] = item;
+}
+
+function showRankUpToast(text) {
+  const t = document.getElementById('rank-up-toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function advanceAfterReward() {
+  G.fightInRank++;
+  const fightsNeeded = RANK_FIGHTS[G.rank];
+
+  if (G.fightInRank >= fightsNeeded) {
+    // Cleared all fights in this rank — advance
+    G.rankHistory[G.rank] = G.fightInRank;
+    const clearedRank = G.rank;
+    G.rank--;
+    G.fightInRank = 0;
+    if (G.rank < 1) { endGame(true); return; }
+    G.opponent = makeOpponent(G.rank);
+    saveGame();
+
+    // After clearing Rank 8, show specialization choice (only once)
+    if (clearedRank === 8 && !G.specialization) {
+      renderCareerScreen();
+      renderSpecScreen();
+      show('spec');
+    } else {
+      // 20% chance of event before returning to career
+      const evt = rollForEvent();
+      if (evt) {
+        flashEventToast(evt.icon + ' ' + evt.title + '!');
+        renderEventScreen(evt, () => {
+          renderCareerScreen();
+          show('career');
+          setTimeout(() => showRankUpToast('⬆ Rank Up — ' + RANK_NAMES[G.rank] + '!'), 300);
+        });
+      } else {
+        renderCareerScreen();
+        show('career');
+        setTimeout(() => showRankUpToast('⬆ Rank Up — ' + RANK_NAMES[G.rank] + '!'), 300);
+      }
+    }
+  } else {
+    // More fights left in this rank — fresh opponent, same rank
+    // Event fires after reward is accepted (between reward and career)
+    G.opponent = makeOpponent(G.rank);
+    saveGame();
+    const evt = rollForEvent();
+    if (evt) {
+      flashEventToast(evt.icon + ' ' + evt.title + '!');
+      renderEventScreen(evt, () => {
+        renderCareerScreen();
+        show('career');
+      });
+    } else {
+      renderCareerScreen();
+      show('career');
+    }
+  }
+}
+
+function toggleBuildSummary() {
+  const body = document.getElementById('build-summary-body');
+  const arrow = document.getElementById('build-arrow');
+  const open = body.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+}
+
+function renderBuildSummary() {
+  // Stats
+  document.getElementById('build-stats').innerHTML = Object.entries(G.stats).map(([k, v]) =>
+    '<div class="build-stat-chip">' +
+      '<div class="build-stat-label">' + k + '</div>' +
+      '<div class="build-stat-val">' + Math.round(v) + '</div>' +
+    '</div>'
+  ).join('');
+
+  // Equipment
+  document.getElementById('build-equip').innerHTML = Object.keys(G.equipment).map(cat => {
+    const item = G.equipment[cat];
+    return '<div class="build-equip-chip' + (item ? '' : ' empty') + '">' +
+      '<div class="build-equip-icon">' + (item ? item.icon : SLOT_ICONS[cat]) + '</div>' +
+      '<div class="build-equip-info">' +
+        '<div class="build-equip-cat">' + cat + '</div>' +
+        '<div class="build-equip-name">' + (item ? item.name : 'Empty') + '</div>' +
+      '</div></div>';
+  }).join('');
+}
+
+function equipDiffHTML(newItem) {
+  const existing = G.equipment[newItem.category];
+  // Compute net stat deltas vs current equipped item
+  const netDelta = { ...newItem.stats };
+  if (existing) {
+    Object.entries(existing.stats).forEach(([k, v]) => {
+      netDelta[k] = (netDelta[k] || 0) - v;
+    });
+    // Also include stats that existing has but new doesn't
+    Object.entries(existing.stats).forEach(([k, v]) => {
+      if (newItem.stats[k] === undefined) netDelta[k] = (netDelta[k] || 0) - v;
+    });
+  }
+  return Object.entries(netDelta).filter(([, v]) => v !== 0).map(([k, v]) => {
+    const cls = v > 0 ? 'equip-diff-pos' : 'equip-diff-neg';
+    return '<span class="' + cls + '">' + (v > 0 ? '▲' : '▼') + ' ' + Math.abs(v) + ' ' + k + '</span>';
+  }).join('  ') || '<span class="equip-diff-neu">No net change</span>';
+}
+
+function renderRewardScreen() {
+  const fightsNeeded = RANK_FIGHTS[G.rank];
+  const fightsDone = G.fightInRank + 1; // +1 because we just won this fight
+  const remaining = fightsNeeded - fightsDone;
+  const subText = remaining > 0
+    ? 'Fight ' + fightsDone + '/' + fightsNeeded + ' won — ' + remaining + ' more to advance'
+    : 'All fights cleared — rank up after reward!';
+  document.getElementById('reward-sub').textContent = subText;
+
+  // Hide equipment tab if sponsor deal is active
+  const noEquip = !!G.nextRewardNoEquip;
+  if (noEquip) G.nextRewardNoEquip = false; // consume the flag
+
+  const tabsEl = document.getElementById('reward-tabs');
+  if (noEquip) {
+    tabsEl.style.display = 'none';
+    switchRewardTab('stat');
+  } else {
+    tabsEl.style.display = '';
+    switchRewardTab('stat');
+  }
+
+  renderBuildSummary();
+
+  // Open the build summary by default so it's visible
+  const body = document.getElementById('build-summary-body');
+  const arrow = document.getElementById('build-arrow');
+  body.classList.add('open');
+  arrow.classList.add('open');
+
+  // Stat upgrades — show current value and projected value
+  const grid = document.getElementById('reward-grid');
+  grid.innerHTML = '';
+  REWARDS.forEach(r => {
+    const statKey = { hp: 'HP', atk: 'Attack', def: 'Defense', spd: 'Speed' }[r.id];
+    const current = Math.round(G.stats[statKey] || 0);
+    const projected = r.id === 'hp'  ? current + 15
+                    : r.id === 'atk' ? current + 4
+                    : r.id === 'def' ? current + 4
+                    : current + 4;
+    const btn = document.createElement('div');
+    btn.className = 'reward-btn';
+    btn.innerHTML =
+      '<div class="reward-icon">' + r.icon + '</div>' +
+      '<div class="reward-name">' + r.label + '</div>' +
+      '<div class="reward-desc">' + r.desc + '</div>' +
+      '<div class="stat-after">' + statKey + ': ' + current + ' → <span class="stat-after-val">' + projected + '</span></div>';
+    btn.onclick = () => {
+      r.apply(G.stats);
+      advanceAfterReward();
+    };
+    grid.appendChild(btn);
+  });
+
+  // Equipment choices — show net stat diff vs equipped
+  const picks = pickEquipmentRewards(3);
+  const choicesEl = document.getElementById('equip-choices');
+  choicesEl.innerHTML = '';
+  picks.forEach(item => {
+    const existing = G.equipment[item.category];
+    const btn = document.createElement('div');
+    btn.className = 'equip-item-btn';
+    btn.innerHTML =
+      '<div class="reward-icon">' + item.icon + '</div>' +
+      '<div class="equip-item-info">' +
+        '<div class="equip-item-cat">' + item.category + '</div>' +
+        '<div class="equip-item-name">' + item.name + '</div>' +
+        '<div class="equip-item-stat">' + statDesc(item.stats) + '</div>' +
+        (existing ? '<div class="equip-replacing">Replaces: ' + existing.name + ' (' + statDesc(existing.stats) + ')</div>' : '<div class="equip-replacing">Empty slot</div>') +
+        '<div class="equip-diff">' + equipDiffHTML(item) + '</div>' +
+      '</div>';
+    btn.onclick = () => {
+      equipItem(item);
+      advanceAfterReward();
+    };
+    choicesEl.appendChild(btn);
+  });
+}
+
+function endGame(victory) {
+  clearSave(); // run is over — no save to resume
+  document.getElementById('end-icon').textContent = victory ? '🏆' : '💥';
+  document.getElementById('end-title').textContent = victory ? 'Champion!' : 'Defeated';
+  document.getElementById('end-sub').textContent = victory
+    ? G.robot.name + ' conquers the league after ' + G.wins + ' victories. Legendary.'
+    : G.robot.name + ' was eliminated at ' + RANK_NAMES[G.rank] + ' (Rank ' + G.rank + ').';
+
+  const retryWrap = document.getElementById('end-retry-wrap');
+  retryWrap.innerHTML = '';
+
+  if (!victory && G.retries > 0) {
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn btn-primary';
+    retryBtn.textContent = 'Retry Fight (' + G.retries + ' left)';
+    retryBtn.onclick = () => {
+      G.retries--;
+      saveGame(); // save the updated retries count
+      renderCareerScreen();
+      show('career');
+    };
+    retryWrap.appendChild(retryBtn);
+  }
+
+  document.getElementById('btn-restart').onclick = () => {
+    clearSave();
+    renderSelectScreen();
+    show('select');
+  };
+  show('end');
+}
+
+// ── Phase 8: Event System ─────────────────────────────────────────────────────
+
+// Rare equipment items only available through Black Market
+const BLACK_MARKET_ITEMS = [
+  { id: 'omega_edge',     name: 'Omega Edge',      icon: '🌑', category: 'Weapon',   stats: { Attack: 18, Speed: -5 } },
+  { id: 'quantum_shield', name: 'Quantum Shield',   icon: '🔮', category: 'Armor',    stats: { Defense: 20, HP: -20 } },
+  { id: 'ghost_drive',    name: 'Ghost Drive',      icon: '👻', category: 'Mobility', stats: { Speed: 18, Defense: -6 } },
+  { id: 'death_protocol', name: 'Death Protocol',   icon: '💀', category: 'Systems',  stats: { CritChance: 28, HP: -25 } },
+  { id: 'war_chassis',    name: 'War Chassis',      icon: '⚙️', category: 'Armor',    stats: { Defense: 12, Attack: 8, Speed: -4 } },
+  { id: 'arc_lance',      name: 'Arc Lance',        icon: '⚡', category: 'Weapon',   stats: { Attack: 14, CritChance: 12, Defense: -4 } },
+];
+
+// Random drawbacks for Black Market
+const BLACK_MARKET_DRAWBACKS = [
+  { label: 'HP drain',       apply: s => { s.HP = Math.max(10, s.HP - 20); },       desc: '−20 HP' },
+  { label: 'Speed penalty',  apply: s => { s.Speed = Math.max(2, s.Speed - 5); },   desc: '−5 Speed' },
+  { label: 'Defense penalty',apply: s => { s.Defense = Math.max(2, s.Defense - 6); },desc: '−6 Defense' },
+  { label: 'Crit glitch',    apply: s => { s.CritChance = Math.max(1, s.CritChance - 8); }, desc: '−8 Crit Chance' },
+];
+
+function generateEvents() {
+  // ── Sponsor Offer ──────────────────────────────────────────────────────────
+  const sponsorCats = Object.keys(EQUIPMENT);
+  const sponsorCat  = sponsorCats[Math.floor(Math.random() * sponsorCats.length)];
+  const sponsorPool = EQUIPMENT[sponsorCat];
+  const sponsorItem = { ...sponsorPool[Math.floor(Math.random() * sponsorPool.length)], category: sponsorCat };
+
+  // ── Black Market ──────────────────────────────────────────────────────────
+  const bmItem = { ...BLACK_MARKET_ITEMS[Math.floor(Math.random() * BLACK_MARKET_ITEMS.length)] };
+  const bmDrawback = BLACK_MARKET_DRAWBACKS[Math.floor(Math.random() * BLACK_MARKET_DRAWBACKS.length)];
+
+  // ── Training Camp ─────────────────────────────────────────────────────────
+  const trainStats = ['HP', 'Attack', 'Defense', 'Speed', 'CritChance'];
+  const trainGains = [...trainStats].sort(() => Math.random() - 0.5).slice(0, 2).map(stat => ({
+    stat, gain: stat === 'HP' ? 20 : stat === 'CritChance' ? 6 : 5
+  }));
+
+  // ── Repair Facility ───────────────────────────────────────────────────────
+  const repairGain = 30;
+
+  return [
+    {
+      id: 'sponsor', type: 'sponsor',
+      title: 'Sponsor Offer', icon: '🤝',
+      tagline: 'A league sponsor wants to back your next fight — for a price.',
+      item: sponsorItem, skippable: true,
+      headerClass: 'event-sponsor', eyebrow: 'Corporate Sponsor',
+      consequenceClass: 'mixed',
+      consequences: [
+        { dot: 'pos', text: 'Receive ' + sponsorItem.name + ' (' + statDesc(sponsorItem.stats) + ') immediately' },
+        { dot: 'neg', text: 'Next reward only offers stat upgrades — no equipment choice' },
+      ],
+      choices: [
+        {
+          id: 'accept', icon: '✅', label: 'Accept the deal',
+          desc: 'Take ' + sponsorItem.name + ' right now. Your next reward will skip equipment.',
+          tags: [{ cls: 'gain', text: sponsorItem.name }, { cls: 'cost', text: 'No equip next reward' }],
+          apply: () => { equipItem(sponsorItem); G.nextRewardNoEquip = true; }
+        },
+        {
+          id: 'decline', icon: '❌', label: 'Decline',
+          desc: 'Keep your options open. No equipment now, but your next reward is unaffected.',
+          tags: [{ cls: 'neutral', text: 'No change' }], apply: () => {}
+        }
+      ]
+    },
+
+    {
+      id: 'blackmarket', type: 'blackmarket',
+      title: 'Black Market', icon: '🕶️',
+      tagline: 'Underground tech, no questions asked. Rare power — with a hidden cost.',
+      item: bmItem, drawback: bmDrawback, skippable: true,
+      headerClass: 'event-blackmarket', eyebrow: 'Underground Contact',
+      consequenceClass: 'mixed',
+      consequences: [
+        { dot: 'pos', text: 'Equip rare ' + bmItem.name + ' (' + statDesc(bmItem.stats) + ')' },
+        { dot: 'neg', text: 'Suffer drawback: ' + bmDrawback.desc + ' (applied immediately)' },
+      ],
+      choices: [
+        {
+          id: 'accept', icon: '🤜', label: 'Make the trade',
+          desc: 'Take the ' + bmItem.name + ' and accept the ' + bmDrawback.desc + ' penalty.',
+          tags: [{ cls: 'gain', text: bmItem.name }, { cls: 'cost', text: bmDrawback.desc }],
+          apply: () => { equipItem(bmItem); bmDrawback.apply(G.stats); }
+        },
+        {
+          id: 'decline', icon: '🚶', label: 'Walk away',
+          desc: 'Black market deals are risky. Leave with your stats intact.',
+          tags: [{ cls: 'neutral', text: 'No change' }], apply: () => {}
+        }
+      ]
+    },
+
+    {
+      id: 'training', type: 'training',
+      title: 'Training Camp', icon: '🏋️',
+      tagline: 'A legendary engineer offers an intensive session between fights.',
+      gains: trainGains, skippable: false,
+      headerClass: 'event-training', eyebrow: 'Free Upgrade',
+      consequenceClass: 'good',
+      consequences: trainGains.map(g => ({ dot: 'pos', text: '+' + g.gain + ' ' + g.stat + ' (permanent)' })),
+      choices: [
+        {
+          id: 'accept', icon: '💪', label: 'Enter the camp',
+          desc: 'Spend the downtime training. Gains: ' + trainGains.map(g => '+' + g.gain + ' ' + g.stat).join(', ') + '.',
+          tags: trainGains.map(g => ({ cls: 'gain', text: '+' + g.gain + ' ' + g.stat })),
+          apply: () => { trainGains.forEach(g => { G.stats[g.stat] = (G.stats[g.stat] || 0) + g.gain; }); }
+        }
+      ]
+    },
+
+    {
+      id: 'repair', type: 'repair',
+      title: 'Repair Facility', icon: '🔧',
+      tagline: 'League technicians offer a full structural overhaul between rounds.',
+      repairGain, skippable: false,
+      headerClass: 'event-repair', eyebrow: 'Free Service',
+      consequenceClass: 'info',
+      consequences: [
+        { dot: 'pos', text: '+' + repairGain + ' max HP (permanent frame reinforcement)' },
+        { dot: 'neu', text: 'No downside — purely structural' },
+      ],
+      choices: [
+        {
+          id: 'accept', icon: '🔩', label: 'Enter the repair bay',
+          desc: 'Allow the technicians to reinforce your chassis. Permanently gain ' + repairGain + ' HP.',
+          tags: [{ cls: 'gain', text: '+' + repairGain + ' HP' }],
+          apply: () => { G.stats.HP += repairGain; }
+        }
+      ]
+    }
+  ];
+}
+
+function rollForEvent() {
+  if (Math.random() >= 0.20) return null;
+  const events = generateEvents();
+  return events[Math.floor(Math.random() * events.length)];
+}
+
+function flashEventToast(text) {
+  const t = document.getElementById('event-toast');
+  if (!t) return;
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function renderEventScreen(event, onDone) {
+  document.getElementById('event-sub').textContent = event.eyebrow;
+
+  document.getElementById('event-header-wrap').innerHTML =
+    '<div class="event-header ' + event.headerClass + '">' +
+      '<div class="event-header-eyebrow">' + event.eyebrow + '</div>' +
+      '<span class="event-header-icon">' + event.icon + '</span>' +
+      '<div class="event-header-name">' + event.title + '</div>' +
+      '<div class="event-header-tagline">' + event.tagline + '</div>' +
+      '<div class="event-header-accent"></div>' +
+    '</div>';
+
+  const conseqRows = event.consequences.map(c =>
+    '<div class="event-consequence-row">' +
+      '<div class="event-consequence-dot ' + c.dot + '"></div>' +
+      '<span>' + c.text + '</span>' +
+    '</div>'
+  ).join('');
+  document.getElementById('event-consequence-wrap').innerHTML =
+    '<div class="event-consequence ' + event.consequenceClass + '">' +
+      '<div class="event-consequence-label">What happens</div>' +
+      '<div class="event-consequence-rows">' + conseqRows + '</div>' +
+    '</div>';
+
+  const choicesEl = document.getElementById('event-choices');
+  choicesEl.innerHTML = '';
+  event.choices.forEach(choice => {
+    const btn = document.createElement('div');
+    btn.className = 'event-choice-btn ' + (choice.id === 'accept' ? 'accept' : 'decline');
+    const tagsHTML = (choice.tags || []).map(t =>
+      '<span class="event-choice-tag ' + t.cls + '">' + t.text + '</span>'
+    ).join(' ');
+    btn.innerHTML =
+      '<div class="event-choice-icon">' + choice.icon + '</div>' +
+      '<div class="event-choice-body">' +
+        '<div class="event-choice-label">' + choice.label + '</div>' +
+        '<div class="event-choice-desc">' + choice.desc + '</div>' +
+        (tagsHTML ? '<div style="margin-top:6px;">' + tagsHTML + '</div>' : '') +
+      '</div>';
+    btn.onclick = () => { choice.apply(); saveGame(); onDone(); };
+    choicesEl.appendChild(btn);
+  });
+
+  const skipBtn = document.getElementById('event-skip-btn');
+  if (event.skippable && event.choices.length > 1) {
+    skipBtn.style.display = '';
+    skipBtn.onclick = () => onDone();
+  } else {
+    skipBtn.style.display = 'none';
+  }
+
+  show('event');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+renderSelectScreen();
+</script>
+</body>
+</html>
